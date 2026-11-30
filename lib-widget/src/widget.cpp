@@ -38,6 +38,7 @@
 #include "dmx.h"
 #include "rdm.h"
 #include "rdmdevice.h"
+#include "rdm_device_base.h"
 #include "rdm_e120.h"
 #include "usb.h"
 
@@ -376,7 +377,7 @@ void Widget::GetSnReply() {
 
     Dmx::SetPortDirection(0, dmx::Direction::kInput, false);
 
-    SendMessage(kGetWidgetSnReply, rdm::device::Base::Instance().GetSN(), DEVICE_SN_LENGTH);
+    SendMessage(kGetWidgetSnReply, rdm::device::Base::Instance().GetSN(), rdm::device::kSnLength);
 
     Dmx::SetPortDirection(0, dmx::Direction::kInput, true);
 
