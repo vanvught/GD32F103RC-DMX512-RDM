@@ -27,31 +27,25 @@
 #define DMXCONFIGUDP_H_
 
 #include <cstdint>
-#include <cstring>
+#include <string_view>
 #include <cassert>
 
 #include "common/utils/utils_string.h"
 #include "dmxconst.h"
 #include "network_udp.h"
 #include "dmx.h" // IWYU pragma: keep
-#include "firmware/debug/debug_debug.h"
+#include "dmx_debug.h"
 
 class DmxConfigUdp {
     static constexpr uint32_t kMinSize = 10;   ///< Minimum valid size for a UDP packet.
     static constexpr uint32_t kMaxSize = 16;   ///< Maximum valid size for a UDP packet.
     static constexpr uint16_t kUdpPort = 5120; ///< UDP port used for receiving DMX configuration messages.
 
-    static constexpr const char kCmdBreak[] = "break#";
-    static constexpr uint32_t kCmdBreakLength = sizeof(kCmdBreak) - 1U; // Exclude null terminator
-
-    static constexpr const char kCmdMab[] = "mab#";
-    static constexpr uint32_t kCmdMabLength = sizeof(kCmdMab) - 1U;
-
-    static constexpr const char kCmdRefresh[] = "refresh#";
-    static constexpr uint32_t kCmdRefreshLength = sizeof(kCmdRefresh) - 1U;
-
-    static constexpr const char kCmdSlots[] = "slots#";
-    static constexpr uint32_t kCmdSlotsLength = sizeof(kCmdSlots) - 1U;
+    static constexpr std::string_view kPrefix = "dmx!";
+    static constexpr std::string_view kCmdBreak = "break#";
+    static constexpr std::string_view kCmdMab = "mab#";
+    static constexpr std::string_view kCmdRefresh = "refresh#";
+    static constexpr std::string_view kCmdSlots = "slots#";
 
     template <class T>
     static constexpr bool Validate(const T& n, const T& min, const T& max) {
@@ -60,7 +54,7 @@ class DmxConfigUdp {
 
    public:
     DmxConfigUdp() {
-        DEBUG_ENTRY();
+        DMXCONFIGUDP_DEBUG_ENTRY();
 
         assert(s_this == nullptr);
         s_this = this;
@@ -68,11 +62,11 @@ class DmxConfigUdp {
         assert(handle_ == -1);
         handle_ = network::udp::Begin(kUdpPort, DmxConfigUdp::StaticCallbackFunction);
 
-        DEBUG_EXIT();
+        DMXCONFIGUDP_DEBUG_EXIT();
     }
 
     ~DmxConfigUdp() {
-        DEBUG_ENTRY();
+        DMXCONFIGUDP_DEBUG_ENTRY();
 
         assert(handle_ != -1);
         network::udp::End(kUdpPort);
@@ -80,84 +74,86 @@ class DmxConfigUdp {
 
         s_this = nullptr;
 
-        DEBUG_EXIT();
+        DMXCONFIGUDP_DEBUG_EXIT();
     }
 
     void Input(const uint8_t* buffer, uint32_t size, [[maybe_unused]] uint32_t from_ip, [[maybe_unused]] uint16_t from_port) {
-        DEBUG_ENTRY();
+        DMXCONFIGUDP_DEBUG_ENTRY();
 
         if (!Validate(size, kMinSize, kMaxSize)) {
-            DEBUG_EXIT();
+            DMXCONFIGUDP_DEBUG_EXIT();
             return;
         }
 
-        if (memcmp("dmx!", buffer, 4) != 0) {
-            DEBUG_EXIT();
+        std::string_view message{reinterpret_cast<const char*>(buffer), size};
+
+        if (!message.starts_with(kPrefix)) {
+            DMXCONFIGUDP_DEBUG_EXIT();
             return;
         }
 
-        if (buffer[size - 1] == '\n') {
-            size--;
+        if (message.ends_with('\n')) {
+            message.remove_suffix(1);
         }
 
-        DEBUG_PRINTF("size=%u", size);
+        DMXCONFIGUDP_DEBUG_PRINTF("size=%u", static_cast<uint32_t>(message.size()));
+
+        message.remove_prefix(kPrefix.size());
 
         struct CommandHandler {
-            const char* command;
-            const uint32_t kCommandLength;
-            void (DmxConfigUdp::*handler)(const uint8_t*, uint32_t);
+            std::string_view command;
+            void (DmxConfigUdp::*handler)(std::string_view);
         };
 
-        constexpr CommandHandler kCommandHandlers[] = {{.command = kCmdBreak, .kCommandLength = kCmdBreakLength, .handler = &DmxConfigUdp::HandleBreak},
-                                                       {.command = kCmdMab, .kCommandLength = kCmdMabLength, .handler = &DmxConfigUdp::HandleMab},
-                                                       {.command = kCmdRefresh, .kCommandLength = kCmdRefreshLength, .handler = &DmxConfigUdp::HandleRefresh},
-                                                       {.command = kCmdSlots, .kCommandLength = kCmdSlotsLength, .handler = &DmxConfigUdp::HandleSlots}};
+        static constexpr CommandHandler kCommandHandlers[] = {{.command = kCmdBreak, .handler = &DmxConfigUdp::HandleBreak},
+                                                              {.command = kCmdMab, .handler = &DmxConfigUdp::HandleMab},
+                                                              {.command = kCmdRefresh, .handler = &DmxConfigUdp::HandleRefresh},
+                                                              {.command = kCmdSlots, .handler = &DmxConfigUdp::HandleSlots}};
 
         for (const auto& handler : kCommandHandlers) {
-            if (memcmp(handler.command, &buffer[4], handler.kCommandLength) == 0) {
-                (this->*handler.handler)(buffer, size);
+            if (message.starts_with(handler.command)) {
+                const auto kValue = message.substr(handler.command.size());
+                if (!kValue.empty()) {
+                    (this->*handler.handler)(kValue);
+                }
 
-                DEBUG_EXIT();
+                DMXCONFIGUDP_DEBUG_EXIT();
                 return;
             }
         }
 
-        DEBUG_EXIT();
+        DMXCONFIGUDP_DEBUG_EXIT();
     }
 
    private:
-    void HandleBreak(const uint8_t* buffer, uint32_t size) {
-        static constexpr auto kOffset = kCmdBreakLength + 4;
-        const auto kBreakTime = common::Atoi({reinterpret_cast<const char*>(&buffer[kOffset]), size - kOffset});
+    void HandleBreak(std::string_view value) {
+        const auto kBreakTime = common::Atoi(value);
         if (kBreakTime >= dmx::transmit::kBreakTimeMin) {
             Dmx::Get()->SetTransmitBreakTime(kBreakTime);
-            DEBUG_PRINTF("kBreakTime=%u", kBreakTime);
+            DMXCONFIGUDP_DEBUG_PRINTF("kBreakTime=%u", kBreakTime);
         }
     }
 
-    void HandleMab(const uint8_t* buffer, uint32_t size) {
-        static constexpr auto kOffset = kCmdMabLength + 4;
-        const uint32_t kMabTime = common::Atoi({reinterpret_cast<const char*>(&buffer[kOffset]), size - kOffset});
+    void HandleMab(std::string_view value) {
+        const uint32_t kMabTime = common::Atoi(value);
         if (Validate(kMabTime, dmx::transmit::kMabTimeMin, dmx::transmit::kMabTimeMax)) {
             Dmx::Get()->SetTransmitMabTime(kMabTime);
-            DEBUG_PRINTF("kMabTime=%u", kMabTime);
+            DMXCONFIGUDP_DEBUG_PRINTF("kMabTime=%u", kMabTime);
         }
     }
 
-    void HandleRefresh(const uint8_t* buffer, uint32_t size) {
-        static constexpr auto kOffset = kCmdRefreshLength + 4;
-        const auto kRefreshRate = common::Atoi({reinterpret_cast<const char*>(&buffer[kOffset]), size - kOffset});
+    void HandleRefresh(std::string_view value) {
+        const auto kRefreshRate = common::Atoi(value);
         const auto kPeriodTime = (kRefreshRate != 0) ? 1000000U / kRefreshRate : 0;
         Dmx::Get()->SetTransmitPeriodTime(kPeriodTime);
-        DEBUG_PRINTF("kPeriodTime=%u", kPeriodTime);
+        DMXCONFIGUDP_DEBUG_PRINTF("kPeriodTime=%u", kPeriodTime);
     }
 
-    void HandleSlots(const uint8_t* buffer, uint32_t size) {
-        static constexpr auto kOffset = kCmdSlotsLength + 4;
-        const uint32_t kSlots = common::Atoi({reinterpret_cast<const char*>(&buffer[kOffset]), size - kOffset});
+    void HandleSlots(std::string_view value) {
+        const uint32_t kSlots = common::Atoi(value);
         if (Validate(kSlots, dmx::kChannelsMin, dmx::kChannelsMax)) {
             Dmx::Get()->SetTransmitSlots(static_cast<uint16_t>(kSlots));
-            DEBUG_PRINTF("kSlots=%u", kSlots);
+            DMXCONFIGUDP_DEBUG_PRINTF("kSlots=%u", kSlots);
         }
     }
 
