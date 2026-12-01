@@ -33,7 +33,7 @@
 #include <cstdint>
 
 #include "dmx.h"
-#include "rdmdevice.h"
+#include "rdm_device.h"
 #include "usb.h"
 
 namespace widget

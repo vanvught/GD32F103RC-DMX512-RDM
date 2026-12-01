@@ -26,7 +26,7 @@
 #include <cstdio>
 
 #include "watchdog.h"
-#include "rdmdevice.h"
+#include "rdm_device.h"
 #include "widget.h"
 #include "widgetparams.h"
 #include "configstore.h"
@@ -56,7 +56,7 @@ int main() { // NOLINT
     widget_params.Load();
     widget_params.Set();
 
-    auto& rdm_device = rdm::device::Device::Instance();
+    auto& rdm_device = rdm::Device::Instance();
     rdm_device.SetLabel(&kDeviceLabel);
 
     const auto* uid = rdm::device::Base::Instance().GetUID();

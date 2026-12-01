@@ -37,7 +37,7 @@
 #include "timing.h"
 #include "dmx.h"
 #include "rdm.h"
-#include "rdmdevice.h"
+#include "rdm_device.h"
 #include "rdm_device_base.h"
 #include "rdm_e120.h"
 #include "usb.h"
@@ -442,10 +442,10 @@ void Widget::GetManufacturerReply() {
 #endif // NO_HDMI_OUTPUT
 
     struct rdm::device::InfoData manufacturer_name;
-    rdm::device::Device::Instance().GetManufacturerName(&manufacturer_name);
+    rdm::Device::Instance().GetManufacturerName(&manufacturer_name);
 
     struct rdm::device::InfoData manufacturer_id;
-    rdm::device::Device::Instance().GetManufacturerId(&manufacturer_id);
+    rdm::Device::Instance().GetManufacturerId(&manufacturer_id);
 
     Dmx::SetPortDirection(0, dmx::Direction::kInput, false);
 
@@ -472,7 +472,7 @@ void Widget::GetNameReply() {
 #endif // NO_HDMI_OUTPUT
 
     struct rdm::device::InfoData widget_label;
-    rdm::device::Device::Instance().GetLabel(&widget_label);
+    rdm::Device::Instance().GetLabel(&widget_label);
 
     TWidgetConfigurationData widget_type_id;
     WidgetConfiguration::GetTypeId(&widget_type_id);
