@@ -121,13 +121,14 @@ void Widget::SnifferRdm() {
         return;
     }
 
-    const auto kRdmData = Rdm::Receive(0);
+    const auto kRdmReveived = Rdm::Receive(0);
 
-    if (kRdmData.empty()) {
+    if (kRdmReveived.data.empty()) {
         return;
     }
 
-    uint8_t message_length = 0;
+    uint8_t message_length{0};
+    const auto kRdmData = kRdmReveived.data;
 
     if (kRdmData[0] == E120_SC_RDM) {
         const auto* p = reinterpret_cast<const struct e120::Message*>(kRdmData.data());

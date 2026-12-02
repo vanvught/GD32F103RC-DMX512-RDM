@@ -177,13 +177,14 @@ void Widget::ReceivedRdmPacket() {
         return;
     }
 
-    const auto rdm_data = Rdm::Receive(0);
+    const auto rdm_received = Rdm::Receive(0);
 
-    if (rdm_data.empty()) {
+    if (rdm_received.data.empty()) {
         return;
     }
 
-    uint8_t message_length = 0;
+    uint8_t message_length{0};
+    const auto rdm_data = rdm_received.data;
 
     if (rdm_data[0] == E120_SC_RDM) {
         const auto* p = reinterpret_cast<const struct e120::Message*>(rdm_data.data());
