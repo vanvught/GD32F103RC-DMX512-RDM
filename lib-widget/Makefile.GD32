@@ -1,4 +1,6 @@
 DEFINES=NDEBUG
 
+EXTRA_SRCDIR=usb/gd32
+
 include Rules.mk
 include ../firmware-template-gd32/lib/Rules.mk

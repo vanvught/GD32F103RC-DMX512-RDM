@@ -32,6 +32,7 @@
 #include "widgetconfiguration.h"
 #include "params/readconfigfile.h"
 #include "params/sscan.h"
+#include "configstore.h"
 #include "firmware/debug/debug_debug.h"
 
 struct WidgetParamsMask {
@@ -42,7 +43,7 @@ struct WidgetParamsMask {
     static constexpr uint32_t kThrottle = (1U << 4);
 };
 
-#if !defined(DISABLE_FS)
+#ifndef DISABLE_FS
 static void Update(const common::store::Widget* store) {
     ConfigStore::Instance().Store(store, &ConfigurationStore::widget);
 }
@@ -53,10 +54,22 @@ static void Copy(struct ::common::store::Widget* store) {
 }
 
 WidgetParams::WidgetParams() {
-    store_widget_.break_time = WIDGET_DEFAULT_BREAK_TIME;
-    store_widget_.mab_time = WIDGET_DEFAULT_MAB_TIME;
-    store_widget_.refresh_rate = WIDGET_DEFAULT_REFRESH_RATE;
+    store_widget_.break_time = kWidgetDefaultBreakTime;
+    store_widget_.mab_time = kWidgetDefaultMabTime;
+    store_widget_.refresh_rate = kWidgetDefaultRefreshRate;
+
+#ifdef WIDGET_CONFIG_MODE
+    static constexpr auto kWidgetMode = static_cast<widget::Mode>(WIDGET_CONFIG_MODE);
+
+    static_assert((kWidgetMode == widget::Mode::kDmxRdm) || //
+                  (kWidgetMode == widget::Mode::kDmx) ||    //
+                  (kWidgetMode == widget::Mode::kRdm) ||    //
+                  (kWidgetMode == widget::Mode::kRdmSniffer));
+
+    store_widget_.mode = static_cast<uint8_t>(kWidgetMode);
+#else
     store_widget_.mode = static_cast<uint8_t>(widget::Mode::kDmxRdm);
+#endif // WIDGET_CONFIG_MODE
     store_widget_.throttle = 0;
 }
 
@@ -65,19 +78,21 @@ void WidgetParams::Load() {
 
     ReadConfigFile configfile(WidgetParams::StaticCallbackFunction, this);
 
-#if defined(WIDGET_HAVE_FLASHROM)
-#if !defined(DISABLE_FS)
+#ifdef WIDGET_HAVE_FLASHROM
+#ifndef DISABLE_FS
     if (configfile.Read(WidgetParamsConst::FILE_NAME)) {
         Update(&store_widget_);
     } else
 #endif // DISABLE_FS
         Copy(&store_widget_);
 #else
-    configfile.Read(WidgetParamsConst::FILE_NAME);
+    configfile.Read(WidgetParamsConst::kFileName);
 #endif // WIDGET_HAVE_FLASHROM
+
 #ifndef NDEBUG
     Dump();
 #endif // NDEBUG
+
     DEBUG_EXIT();
 }
 
@@ -86,29 +101,29 @@ void WidgetParams::CallbackFunction(const char* line) {
 
     uint8_t value8;
 
-    if (Sscan::Uint8(line, WidgetParamsConst::DMXUSBPRO_BREAK_TIME, value8) == Sscan::OK) {
-        if ((value8 >= WIDGET_MIN_BREAK_TIME) && (value8 <= WIDGET_MAX_BREAK_TIME)) {
+    if (Sscan::Uint8(line, WidgetParamsConst::kDmxusbproBreakTime, value8) == Sscan::OK) {
+        if ((value8 >= kWidgetMinBreakTime) && (value8 <= kWidgetMaxBreakTime)) {
             store_widget_.break_time = value8;
             store_widget_.set_list |= WidgetParamsMask::kBreakTime;
             return;
         }
     }
 
-    if (Sscan::Uint8(line, WidgetParamsConst::DMXUSBPRO_MAB_TIME, value8) == Sscan::OK) {
-        if ((value8 >= WIDGET_MIN_MAB_TIME) && (value8 <= WIDGET_MAX_MAB_TIME)) {
+    if (Sscan::Uint8(line, WidgetParamsConst::kDmxusbproMabTime, value8) == Sscan::OK) {
+        if ((value8 >= kWidgetMinMabTime) && (value8 <= kWidgetMaxMabTime)) {
             store_widget_.mab_time = value8;
             store_widget_.set_list |= WidgetParamsMask::kMabTime;
             return;
         }
     }
 
-    if (Sscan::Uint8(line, WidgetParamsConst::DMXUSBPRO_REFRESH_RATE, value8) == Sscan::OK) {
+    if (Sscan::Uint8(line, WidgetParamsConst::kDmxusbproRefreshRate, value8) == Sscan::OK) {
         store_widget_.refresh_rate = value8;
         store_widget_.set_list |= WidgetParamsMask::kRefreshRate;
         return;
     }
 
-    if (Sscan::Uint8(line, WidgetParamsConst::WIDGET_MODE, value8) == Sscan::OK) {
+    if (Sscan::Uint8(line, WidgetParamsConst::kWidgetMode, value8) == Sscan::OK) {
         if (value8 <= static_cast<uint8_t>(widget::Mode::kRdmSniffer)) {
             store_widget_.mode = value8;
             store_widget_.set_list |= WidgetParamsMask::kMode;
@@ -116,7 +131,7 @@ void WidgetParams::CallbackFunction(const char* line) {
         }
     }
 
-    if (Sscan::Uint8(line, WidgetParamsConst::DMX_SEND_TO_HOST_THROTTLE, value8) == Sscan::OK) {
+    if (Sscan::Uint8(line, WidgetParamsConst::kDmxSendToHostThrottle, value8) == Sscan::OK) {
         store_widget_.throttle = value8;
         store_widget_.set_list |= WidgetParamsMask::kThrottle;
         return;
@@ -152,11 +167,11 @@ void WidgetParams::StaticCallbackFunction(void* p, const char* s) {
     (static_cast<WidgetParams*>(p))->CallbackFunction(s);
 }
 
-void WidgetParams::Dump() {
-    printf("%s::%s \'%s\':\n", __FILE__, __FUNCTION__, WidgetParamsConst::FILE_NAME);
-    printf(" %s=%d\n", WidgetParamsConst::DMXUSBPRO_BREAK_TIME, static_cast<int>(store_widget_.break_time));
-    printf(" %s=%d\n", WidgetParamsConst::DMXUSBPRO_MAB_TIME, static_cast<int>(store_widget_.mab_time));
-    printf(" %s=%d\n", WidgetParamsConst::DMXUSBPRO_REFRESH_RATE, static_cast<int>(store_widget_.refresh_rate));
-    printf(" %s=%d\n", WidgetParamsConst::WIDGET_MODE, static_cast<int>(store_widget_.mode));
-    printf(" %s=%d\n", WidgetParamsConst::DMX_SEND_TO_HOST_THROTTLE, static_cast<int>(store_widget_.throttle));
+void WidgetParams::Dump() const {
+    printf("%s::%s \'%s\':\n", __FILE__, __FUNCTION__, WidgetParamsConst::kFileName);
+    printf(" %s=%d\n", WidgetParamsConst::kDmxusbproBreakTime, static_cast<int>(store_widget_.break_time));
+    printf(" %s=%d\n", WidgetParamsConst::kDmxusbproMabTime, static_cast<int>(store_widget_.mab_time));
+    printf(" %s=%d\n", WidgetParamsConst::kDmxusbproRefreshRate, static_cast<int>(store_widget_.refresh_rate));
+    printf(" %s=%d\n", WidgetParamsConst::kWidgetMode, static_cast<int>(store_widget_.mode));
+    printf(" %s=%d\n", WidgetParamsConst::kDmxSendToHostThrottle, static_cast<int>(store_widget_.throttle));
 }

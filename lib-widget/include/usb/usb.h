@@ -2,7 +2,7 @@
  * @file usb.h
  *
  */
-/* Copyright (C) 2015-2023 by Arjan van Vught mailto:info@gd32-dmx.org
+/* Copyright (C) 2015-2026 by Arjan van Vught mailto:info@gd32-dmx.org
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -23,26 +23,28 @@
  * THE SOFTWARE.
  */
 
-#ifndef USB_H_
-#define USB_H_
+#ifndef USB_USB_H_
+#define USB_USB_H_
 
 #include <cstdint>
 
 #include "ft245rl.h"
 
-uint8_t usb_read_byte();
-void usb_send_byte(uint8_t);
+namespace usb {
+uint8_t ReadByte();
+void SendByte(uint8_t);
 
-inline bool usb_read_is_byte_available() {
-	return FT245RL_data_available();
+inline bool ReadIsByteAvailable() {
+    return FT245RL_data_available();
 }
 
-inline void usb_init() {
-	FT245RL_init();
+inline void Init() {
+    FT245RL_init();
 }
 
-inline bool usb_can_write() {
-	return FT245RL_can_write();
+inline bool CanWrite() {
+    return FT245RL_can_write();
 }
+} // namespace usb
 
-#endif /* USB_H_ */
+#endif // USB_USB_H_

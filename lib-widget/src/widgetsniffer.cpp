@@ -1,7 +1,7 @@
 /**
  * @file widgetsniffer.cpp
  */
-/* Copyright (C) 2015-2025 by Arjan van Vught mailto:info@gd32-dmx.org
+/* Copyright (C) 2015-2026 by Arjan van Vught mailto:info@gd32-dmx.org
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -23,14 +23,16 @@
  */
 
 #include <cstdint>
+#include <algorithm>
+#include <span>
 
 #include "widget.h"
 #include "timing.h"
-#include "dmx.h"
+#include "dmx.h" // IWYU pragma: keep// IWYU pragma: keep
 #include "rdm.h"
 #include "rdm_e120.h"
-#include "usb.h"
-#if !defined(NO_HDMI_OUTPUT)
+#include "usb/usb.h"
+#ifndef NO_HDMI_OUTPUT
 #include "widgetmonitor.h"
 #endif // NO_HDMI_OUTPUT
 
@@ -39,56 +41,52 @@
 #define CONTROL_MASK 0x00       ///< If the high bit is set, this is a data byte, otherwise it's a control byte
 #define DATA_MASK 0x80          ///< If the high bit is set, this is a data byte, otherwise it's a control byte
 
-void Widget::UsbSendPackage(const uint8_t* data, uint16_t start, uint16_t data_length) {
-    uint32_t i;
+void Widget::UsbSendPackage(std::span<const uint8_t> data) {
+    constexpr auto kDataPerPacket = SNIFFER_PACKET_SIZE / 2U;
 
-    if (data_length < (SNIFFER_PACKET_SIZE / 2)) {
+    for (;;) {
+        const auto kLength = std::min(data.size(), static_cast<size_t>(kDataPerPacket));
+
         SendHeader(SNIFFER_PACKET, SNIFFER_PACKET_SIZE);
 
-        for (i = 0; i < data_length; i++) {
-            usb_send_byte(DATA_MASK);
-            usb_send_byte(data[i + start]);
+        for (const auto kByte : data.first(kLength)) {
+            usb::SendByte(DATA_MASK);
+            usb::SendByte(kByte);
         }
 
-        for (i = data_length; i < SNIFFER_PACKET_SIZE / 2; i++) {
-            usb_send_byte(CONTROL_MASK);
-            usb_send_byte(0x02);
-        }
-
-        SendFooter();
-    } else {
-        SendHeader(SNIFFER_PACKET, SNIFFER_PACKET_SIZE);
-
-        for (i = 0; i < SNIFFER_PACKET_SIZE / 2; i++) {
-            usb_send_byte(DATA_MASK);
-            usb_send_byte(data[i + start]);
+        for (auto i = kLength; i < kDataPerPacket; ++i) {
+            usb::SendByte(CONTROL_MASK);
+            usb::SendByte(0x02);
         }
 
         SendFooter();
 
-        UsbSendPackage(data, static_cast<uint16_t>(start + SNIFFER_PACKET_SIZE / 2), static_cast<uint16_t>(data_length - SNIFFER_PACKET_SIZE / 2));
+        if (kLength < kDataPerPacket) {
+            break;
+        }
+
+        data = data.subspan(kLength);
     }
 }
 
 bool Widget::UsbCanSend() {
     const auto kMicros = timing::Micros();
 
-    while (!usb_can_write() && (timing::Micros() - kMicros < 1000)) {
+    while (!usb::CanWrite() && (timing::Micros() - kMicros < 1000)) {
     }
 
-    if (!usb_can_write()) {
+    if (!usb::CanWrite()) {
 #ifndef NO_HDMI_OUTPUT
-        WidgetMonitor::Line(widgetmonitor::MonitorLine::kInfo, "!Failed! Cannot send to host");
+        WidgetMonitor::Line(widgetmonitor::MonitorLine::kInfo, "Failed -> Cannot send to host!");
 #endif // NO_HDMI_OUTPUT
-        return false;
+        puts("Cannot send to host!");
+        return false; // NOLINT
     }
 
     return true;
 }
 
-/**
- * This function is called from Run
- */
+// This function is called from Run
 void Widget::SnifferDmx() {
     if ((GetMode() != widget::Mode::kRdmSniffer) || !UsbCanSend()) {
         return;
@@ -103,65 +101,29 @@ void Widget::SnifferDmx() {
     const auto* dmx_statistics = reinterpret_cast<const struct Data*>(dmx_data_changed);
     const auto kDataLength = dmx_statistics->statistics.slots_in_packet + 1;
 
-    if (!UsbCanSend()) {
-        return;
-    }
-
 #ifndef NO_HDMI_OUTPUT
     WidgetMonitor::Line(widgetmonitor::MonitorLine::kInfo, "Send DMX data to HOST -> %d", kDataLength);
 #endif // NO_HDMI_OUTPUT
-    UsbSendPackage(dmx_data_changed, 0, static_cast<uint16_t>(kDataLength));
+    UsbSendPackage({dmx_data_changed, static_cast<size_t>(kDataLength)});
 }
 
-/**
- * This function is called from Run
- */
+// This function is called from Run
 void Widget::SnifferRdm() {
     if ((GetMode() != widget::Mode::kRdmSniffer) || !UsbCanSend()) {
         return;
     }
 
-    const auto kRdmReveived = Rdm::Receive(0);
+    const auto kRdmReceived = Rdm::Receive(0);
 
-    if (kRdmReveived.data.empty()) {
-        return;
-    }
-
-    uint8_t message_length{0};
-    const auto kRdmData = kRdmReveived.data;
-
-    if (kRdmData[0] == E120_SC_RDM) {
-        const auto* p = reinterpret_cast<const struct e120::Message*>(kRdmData.data());
-        message_length = static_cast<uint8_t>(p->message_length + 2);
-        switch (p->command_class) {
-            case E120_DISCOVERY_COMMAND:
-                rdm_statistics_.discovery_packets++;
-                break;
-            case E120_DISCOVERY_COMMAND_RESPONSE:
-                rdm_statistics_.discovery_response_packets++;
-                break;
-            case E120_GET_COMMAND:
-                rdm_statistics_.get_requests++;
-                break;
-            case E120_SET_COMMAND:
-                rdm_statistics_.set_requests++;
-                break;
-            default:
-                break;
-        }
-    } else if (kRdmData[0] == 0xFE) {
-        rdm_statistics_.discovery_response_packets++;
-        message_length = 24;
-    }
-
-    if (!UsbCanSend()) {
+    if (kRdmReceived.data.empty()) {
         return;
     }
 
 #ifndef NO_HDMI_OUTPUT
     WidgetMonitor::Line(widgetmonitor::MonitorLine::kInfo, "Send RDM data to HOST");
 #endif // NO_HDMI_OUTPUT
-    UsbSendPackage(kRdmData.data(), 0, message_length);
+
+    UsbSendPackage(kRdmReceived.data);
 }
 
 void Widget::SnifferFillTransmitBuffer() {
@@ -169,12 +131,12 @@ void Widget::SnifferFillTransmitBuffer() {
         return;
     }
 
-    int i = 256;
+    int count = 256;
 
-    while (i--) {
+    while (count-- > 0) {
         if (!UsbCanSend()) {
             return;
         }
-        usb_send_byte(0);
+        usb::SendByte(0);
     }
 }

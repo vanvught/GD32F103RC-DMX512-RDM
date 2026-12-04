@@ -30,64 +30,53 @@
 #include <cctype>
 #include <cassert>
 
-class Sscan
-{
+class Sscan {
    public:
-    enum ReturnCode
-    {
-        OK,
-        NAME_ERROR,
-        VALUE_ERROR
-    };
-    
-    static const char *CheckName(const char *buffer, const char *name) {
-		while ((*name != 0) && (*buffer != 0)) {
-			if (*name++ != *buffer++) {
-				return nullptr;
-			}
-		}
+    enum ReturnCode { OK, NAME_ERROR, VALUE_ERROR };
 
-		if (*name != 0) {
-			return nullptr;
-		}
+    static const char* CheckName(const char* buffer, const char* name) {
+        while ((*name != 0) && (*buffer != 0)) {
+            if (*name++ != *buffer++) {
+                return nullptr;
+            }
+        }
 
-		if (*buffer++ != '=') {
-			return nullptr;
-		}
+        if (*name != 0) {
+            return nullptr;
+        }
 
-		if ((*buffer == ' ') || (*buffer == 0)) {
-			return nullptr;
-		}
+        if (*buffer++ != '=') {
+            return nullptr;
+        }
 
-		return buffer;
-}
+        if ((*buffer == ' ') || (*buffer == 0)) {
+            return nullptr;
+        }
 
-    static ReturnCode Uint8(const char* buffer, const char* name, uint8_t& value)
-    {
+        return buffer;
+    }
+
+    static ReturnCode Uint8(const char* buffer, const char* name, uint8_t& value) {
         assert(buffer != nullptr);
         assert(name != nullptr);
 
         const char* p;
 
-        if ((p = CheckName(buffer, name)) == nullptr)
-        {
+        if ((p = CheckName(buffer, name)) == nullptr) {
             return Sscan::NAME_ERROR;
         }
 
         uint32_t k = 0;
 
-        do
-        {
-            if (isdigit(*p) == 0)
-            {
+        do {
+            if (isdigit(*p) == 0) {
                 return Sscan::VALUE_ERROR;
             }
             k = k * 10 + static_cast<uint32_t>(*p) - '0';
             p++;
         } while ((*p != ' ') && (*p != 0));
 
-        if (k > static_cast<uint32_t>(static_cast<uint8_t>(~0)))
-        {
+        if (k > static_cast<uint32_t>(static_cast<uint8_t>(~0))) {
             return Sscan::VALUE_ERROR;
         }
 
@@ -97,4 +86,4 @@ class Sscan
     }
 };
 
-#endif  // PARAMS_SSCAN_H_
+#endif // PARAMS_SSCAN_H_

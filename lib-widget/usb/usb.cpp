@@ -27,17 +27,20 @@
 
 #include <cstdint>
 
-#include "ft245rl.h"
+#include "usb/ft245rl.h"
 
-uint8_t usb_read_byte() {
-	while (!FT245RL_data_available())
-		;
+namespace usb {
+uint8_t ReadByte() {
+    while (!FT245RL_data_available()) {
+    }
 
-	return FT245RL_read_data();
+    return FT245RL_read_data();
 }
 
-void usb_send_byte(uint8_t byte) {
-	while (!FT245RL_can_write())
-		;
-	FT245RL_write_data(byte);
+void SendByte(uint8_t byte) {
+    while (!FT245RL_can_write()) {
+    }
+
+    FT245RL_write_data(byte);
 }
+} // namespace usb

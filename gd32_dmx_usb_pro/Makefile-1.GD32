@@ -1,0 +1,7 @@
+DEFINES =WIDGET_CONFIG_MODE=1
+DEFINES+=NDEBUG
+
+include Common.mk
+include ../firmware-template-gd32/Rules.mk
+
+prerequisites:

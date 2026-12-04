@@ -2,7 +2,7 @@
  * @file widgetparams.h
  *
  */
-/* Copyright (C) 2020-2025 by Arjan van Vught mailto:info@gd32-dmx.org
+/* Copyright (C) 2020-2026 by Arjan van Vught mailto:info@gd32-dmx.org
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -29,31 +29,29 @@
 #include <cstdint>
 
 #include "configurationstore.h"
-#include "widgetconfiguration.h"
+#include "widgetconfiguration.h" // IWYU pragma: keep
 
-class WidgetParams
-{
+class WidgetParams {
    public:
     WidgetParams();
 
     void Load();
     void Set();
 
-    uint8_t GetBreakTime() const { return store_widget_.break_time; }
-    uint8_t GetMabTime() const { return store_widget_.mab_time; }
-    uint8_t GetRefreshRate() const { return store_widget_.refresh_rate; }
-    widget::Mode GetMode() const { return static_cast<widget::Mode>(store_widget_.mode); }
-    uint8_t GetThrottle() const { return store_widget_.throttle; }
+    [[nodiscard]] uint8_t GetBreakTime() const { return store_widget_.break_time; }
+    [[nodiscard]] uint8_t GetMabTime() const { return store_widget_.mab_time; }
+    [[nodiscard]] uint8_t GetRefreshRate() const { return store_widget_.refresh_rate; }
+    [[nodiscard]] widget::Mode GetMode() const { return static_cast<widget::Mode>(store_widget_.mode); }
+    [[nodiscard]] uint8_t GetThrottle() const { return store_widget_.throttle; }
 
     static void StaticCallbackFunction(void* p, const char* s);
 
    private:
-    void Dump();
-    void CallbackFunction(const char* s);
-    bool IsMaskSet(uint32_t mask) const { return (store_widget_.set_list & mask) == mask; }
+    void Dump() const;
+    void CallbackFunction(const char* line);
+    [[nodiscard]] bool IsMaskSet(uint32_t mask) const { return (store_widget_.set_list & mask) == mask; }
 
-   private:
     common::store::Widget store_widget_;
 };
 
-#endif  // WIDGETPARAMS_H_
+#endif // WIDGETPARAMS_H_

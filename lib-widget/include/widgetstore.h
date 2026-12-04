@@ -28,34 +28,29 @@
 
 #include <cstdint>
 
-#if defined(WIDGET_HAVE_FLASHROM)
+#ifdef WIDGET_HAVE_FLASHROM
 #include "configstore.h"
-#endif
+#endif // WIDGET_HAVE_FLASHROM
 
-namespace widget_store
-{
-
-#if defined(WIDGET_HAVE_FLASHROM)
-inline void SaveBreakTime(uint8_t break_time)
-{
+namespace widget::store {
+#ifdef WIDGET_HAVE_FLASHROM
+inline void SaveBreakTime(uint8_t break_time) {
     ConfigStore::Instance().WidgetUpdate(&common::store::Widget::break_time, break_time);
 }
 
-inline void SaveMabTime(uint8_t mab_time)
-{
+inline void SaveMabTime(uint8_t mab_time) {
     ConfigStore::Instance().WidgetUpdate(&common::store::Widget::mab_time, mab_time);
 }
 
-inline void SaveRefreshRate(uint8_t refresh_rate)
-{
+inline void SaveRefreshRate(uint8_t refresh_rate) {
     ConfigStore::Instance().WidgetUpdate(&common::store::Widget::refresh_rate, refresh_rate);
 }
 #else
 inline void SaveBreakTime([[maybe_unused]] uint8_t break_time) {}
 inline void SaveMabTime([[maybe_unused]] uint8_t mab_time) {}
 inline void SaveRefreshRate([[maybe_unused]] uint8_t refresh_rate) {}
-#endif
+#endif // WIDGET_HAVE_FLASHROM
 
-} // namespace widget_store
+} // namespace widget::store
 
-#endif  // WIDGETSTORE_H_
+#endif // WIDGETSTORE_H_

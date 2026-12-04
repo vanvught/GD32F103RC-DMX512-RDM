@@ -50,15 +50,13 @@
 #define GPIOB_DATA_PINS (GPIO_PIN_3 | GPIO_PIN_4 | GPIO_PIN_5 | GPIO_PIN_8 | GPIO_PIN_9)
 
 // Set the GPIOs for data to output
-static void DataGpioFselOutput()
-{
+static void DataGpioFselOutput() {
     gpio_init(GPIOA, GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ, GPIOA_DATA_PINS);
     gpio_init(GPIOB, GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ, GPIOB_DATA_PINS);
 }
 
 // Set the GPIOs for data to input
-static void DataGpioFselInput()
-{
+static void DataGpioFselInput() {
     gpio_init(GPIOA, GPIO_MODE_IN_FLOATING, GPIO_OSPEED_50MHZ, GPIOA_DATA_PINS);
     gpio_init(GPIOB, GPIO_MODE_IN_FLOATING, GPIO_OSPEED_50MHZ, GPIOB_DATA_PINS);
 }
@@ -67,8 +65,7 @@ static void DataGpioFselInput()
  * Set RD#, WR to output, TXE#, RXF# to input.
  * Set RD# to high, set WR to low
  */
-void FT245RL_init()
-{
+void FT245RL_init() {
     rcu_periph_clock_enable(RCU_GPIOA);
     rcu_periph_clock_enable(RCU_GPIOB);
     rcu_periph_clock_enable(RCU_AF);
@@ -92,15 +89,13 @@ void FT245RL_init()
 /**
  * Write 8-bits to USB
  */
-void FT245RL_write_data(uint8_t data)
-{
+void FT245RL_write_data(uint8_t data) {
     DataGpioFselOutput();
     // Raise WR to start the write.
     Gd32GpioSet(WR);
 
     uint8_t i = NOP_COUNT_WRITE;
-    for (; i > 0; i--)
-    {
+    for (; i > 0; i--) {
         __NOP();
     }
 
@@ -125,8 +120,7 @@ void FT245RL_write_data(uint8_t data)
     GPIO_BC(GPIOB) = pin;
 
     i = NOP_COUNT_WRITE;
-    for (; i > 0; i--)
-    {
+    for (; i > 0; i--) {
         __NOP();
     }
 
@@ -137,16 +131,14 @@ void FT245RL_write_data(uint8_t data)
 /**
  * Read 8-bits from USB
  */
-uint8_t FT245RL_read_data()
-{
+uint8_t FT245RL_read_data() {
     DataGpioFselInput();
 
     Gd32GpioClr(_RD);
 
     // Wait for the FT245 to respond with data.
     uint8_t i = NOP_COUNT_READ;
-    for (; i > 0; i--)
-    {
+    for (; i > 0; i--) {
         __NOP();
     }
 
@@ -174,15 +166,13 @@ uint8_t FT245RL_read_data()
 /**
  * Read RXF#
  */
-bool FT245RL_data_available()
-{
+bool FT245RL_data_available() {
     return gpio_input_bit_get(GPIOA, GPIO_PIN_11) == RESET;
 }
 
 /**
  * Read TXE#
  */
-bool FT245RL_can_write()
-{
+bool FT245RL_can_write() {
     return gpio_input_bit_get(GPIOA, GPIO_PIN_13) == RESET;
 }
