@@ -80,7 +80,7 @@ void WidgetParams::Load() {
 
 #ifdef WIDGET_HAVE_FLASHROM
 #ifndef DISABLE_FS
-    if (configfile.Read(WidgetParamsConst::FILE_NAME)) {
+    if (configfile.Read(WidgetParamsConst::kFileName)) {
         Update(&store_widget_);
     } else
 #endif // DISABLE_FS

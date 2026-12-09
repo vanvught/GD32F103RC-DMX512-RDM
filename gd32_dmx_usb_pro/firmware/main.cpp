@@ -73,7 +73,6 @@ int main() { // NOLINT
     rdm_device.GetLabel(&label);
 
     const auto kWidgetMode = widget.GetMode();
-
     const auto kBoardName = board::BoardName();
 
     printf("[V%s] %.*s Compiled on %s at %s\n", kSoftwareVersion, kBoardName.size(), kBoardName.data(), __DATE__, __TIME__);
