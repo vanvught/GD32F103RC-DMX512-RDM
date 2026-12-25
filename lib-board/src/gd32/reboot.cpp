@@ -1,5 +1,6 @@
 /**
- * @file json_config_dmxsend.cpp
+ * @file reboot.cpp
+ *
  */
 /* Copyright (C) 2025-2026 by Arjan van Vught mailto:info@gd32-dmx.org
  *
@@ -22,30 +23,45 @@
  * THE SOFTWARE.
  */
 
-#include <cstdint>
-#include <string_view>
+#include <cstdio>
 
-#include "json/dmxsendparams.h"
-#include "json/dmxsendparamsconst.h"
-#include "json/json_helpers.h"
-#include "dmx.h" // IWYU pragma: keep
+#include "board.h"
+#include "board_statusled.h"
+#ifndef DISABLE_RTC
+#include "hwclock.h"
+#endif // DISABLE_RTC
+#include "configstore.h"
+#include "gd32.h" // IWYU pragma: keep
+#include "uart0.h"
 
-namespace json::config {
-uint32_t GetDmxSend(char* buffer, uint32_t length) {
-    auto& dmx = *Dmx::Get();
-    const auto kPeriod = dmx.TransmitPeriodTime();
+#ifndef NO_EMAC
+namespace network {
+void Shutdown();
+} // namespace network
+#endif // NO_EMAC
 
-    return json::helpers::Serialize(buffer, length, [&](JsonDoc& doc) {
-        doc[DmxSendParamsConst::kBreakTime.name] = dmx.TransmitBreakTime();
-        doc[DmxSendParamsConst::kMabTime.name] = dmx.TransmitMabTime();
-        doc[DmxSendParamsConst::kRefreshRate.name] = 1000000U / kPeriod;
-        doc[DmxSendParamsConst::kSlotsCount.name] = static_cast<uint32_t>(dmx.TransmitSlots());
-    });
+namespace board {
+bool Reboot() {
+    board::statusled::SetMode(board::statusled::Mode::kOffOn);
+    puts("Rebooting ...\n");
+
+    fwdgt_config(0xFFFF, FWDGT_PSC_DIV64);
+
+    ConfigstoreCommit();
+#ifndef DISABLE_RTC
+    HwClock::Get()->SysToHc();
+#endif // DISABLE_RTC
+    board::RebootHandler();
+#ifndef NO_EMAC
+    network::Shutdown();
+#endif // NO_EMAC
+    board::statusled::SetMode(board::statusled::Mode::kOffOff);
+
+    uart0::Flush();
+
+    NVIC_SystemReset();
+
+    __builtin_unreachable();
+    return true;
 }
-
-void SetDmxSend(const char* buffer, uint32_t size) {
-    ::json::DmxSendParams dmx_send_params;
-    dmx_send_params.Store(std::string_view{buffer, size});
-    dmx_send_params.Set();
-}
-} // namespace json::config
+} // namespace board

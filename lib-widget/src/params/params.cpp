@@ -1,5 +1,5 @@
 /**
- * @file widgetparams.cpp
+ * @file params.cpp
  */
 /* Copyright (C) 2019-2026 by Arjan van Vught mailto:info@gd32-dmx.org
  *
@@ -33,7 +33,7 @@
 #include "params/readconfigfile.h"
 #include "params/sscan.h"
 #include "configstore.h"
-#include "firmware/debug/debug_debug.h"
+#include "../debug.h"
 
 struct WidgetParamsMask {
     static constexpr uint32_t kBreakTime = (1U << 0);
@@ -89,9 +89,7 @@ void WidgetParams::Load() {
     configfile.Read(WidgetParamsConst::kFileName);
 #endif // WIDGET_HAVE_FLASHROM
 
-#ifndef NDEBUG
     Dump();
-#endif // NDEBUG
 
     DEBUG_EXIT();
 }
@@ -168,10 +166,12 @@ void WidgetParams::StaticCallbackFunction(void* p, const char* s) {
 }
 
 void WidgetParams::Dump() const {
-    printf("%s::%s \'%s\':\n", __FILE__, __FUNCTION__, WidgetParamsConst::kFileName);
-    printf(" %s=%d\n", WidgetParamsConst::kDmxusbproBreakTime, static_cast<int>(store_widget_.break_time));
-    printf(" %s=%d\n", WidgetParamsConst::kDmxusbproMabTime, static_cast<int>(store_widget_.mab_time));
-    printf(" %s=%d\n", WidgetParamsConst::kDmxusbproRefreshRate, static_cast<int>(store_widget_.refresh_rate));
-    printf(" %s=%d\n", WidgetParamsConst::kWidgetMode, static_cast<int>(store_widget_.mode));
-    printf(" %s=%d\n", WidgetParamsConst::kDmxSendToHostThrottle, static_cast<int>(store_widget_.throttle));
+    if constexpr (widget::kDebugEnabled) {
+        printf("%s::%s \'%s\':\n", __FILE__, __FUNCTION__, WidgetParamsConst::kFileName);
+        printf(" %s=%d\n", WidgetParamsConst::kDmxusbproBreakTime, static_cast<int>(store_widget_.break_time));
+        printf(" %s=%d\n", WidgetParamsConst::kDmxusbproMabTime, static_cast<int>(store_widget_.mab_time));
+        printf(" %s=%d\n", WidgetParamsConst::kDmxusbproRefreshRate, static_cast<int>(store_widget_.refresh_rate));
+        printf(" %s=%d\n", WidgetParamsConst::kWidgetMode, static_cast<int>(store_widget_.mode));
+        printf(" %s=%d\n", WidgetParamsConst::kDmxSendToHostThrottle, static_cast<int>(store_widget_.throttle));
+    }
 }

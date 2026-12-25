@@ -1,8 +1,7 @@
 /**
- * @file widgetconfiguration.cpp
- *
+ * @file config_dmxsend.cpp
  */
-/* Copyright (C) 2020-2026 by Arjan van Vught mailto:info@gd32-dmx.org
+/* Copyright (C) 2025-2026 by Arjan van Vught mailto:info@gd32-dmx.org
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -24,44 +23,29 @@
  */
 
 #include <cstdint>
+#include <string_view>
 
-#include "widgetconfiguration.h"
-#include "widget.h"
+#include "json/dmxsendparams.h"
+#include "json/dmxsendparamsconst.h"
+#include "json/json_helpers.h"
 #include "dmx.h" // IWYU pragma: keep
 
-void WidgetConfiguration::SetRefreshRate(uint8_t refresh_rate) {
-    s_refresh_rate = refresh_rate;
+namespace json::config {
+uint32_t GetDmxSend(char* buffer, uint32_t length) {
+    auto& dmx = *Dmx::Get();
+    const auto kPeriod = dmx.TransmitPeriodTime();
 
-    uint32_t period = 0;
-
-    if (refresh_rate != 0) {
-        period = (1000000U / refresh_rate);
-    }
-
-    Dmx::Get()->SetTransmitPeriodTime(period);
+    return json::helpers::Serialize(buffer, length, [&](JsonDoc& doc) {
+        doc[DmxSendParamsConst::kBreakTime.name] = dmx.TransmitBreakTime();
+        doc[DmxSendParamsConst::kMabTime.name] = dmx.TransmitMabTime();
+        doc[DmxSendParamsConst::kRefreshRate.name] = 1000000U / kPeriod;
+        doc[DmxSendParamsConst::kSlotsCount.name] = static_cast<uint32_t>(dmx.TransmitSlots());
+    });
 }
 
-void WidgetConfiguration::SetBreakTime(uint8_t break_time) {
-    s_break_time = break_time;
-    Dmx::Get()->SetTransmitBreakTime(static_cast<uint32_t>(break_time * 10.67f));
+void SetDmxSend(const char* buffer, uint32_t size) {
+    ::json::DmxSendParams dmx_send_params;
+    dmx_send_params.Store(std::string_view{buffer, size});
+    dmx_send_params.Set();
 }
-
-void WidgetConfiguration::SetMabTime(uint8_t mab_time) {
-    s_mab_time = mab_time;
-    Dmx::Get()->SetTransmitMabTime(static_cast<uint32_t>(mab_time * 10.67f));
-}
-
-void WidgetConfiguration::SetMode(widget::Mode mode) {
-    s_firmware_lsb = static_cast<uint8_t>(mode);
-    Widget::Get()->SetMode(mode);
-}
-
-void WidgetConfiguration::SetThrottle(uint8_t throttle) {
-    uint32_t period = 0;
-
-    if (throttle != 0) {
-        period = (1000U / throttle);
-    }
-
-    Widget::Get()->SetReceivedDmxPacketPeriodMillis(period);
-}
+} // namespace json::config

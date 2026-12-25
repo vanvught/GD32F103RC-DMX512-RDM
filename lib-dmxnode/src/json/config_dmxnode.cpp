@@ -1,5 +1,5 @@
 /**
- * @file json_config_dmxnode.cpp
+ * @file config_dmxnode.cpp
  */
 /* Copyright (C) 2025-2026 by Arjan van Vught mailto:info@gd32-dmx.org
  *

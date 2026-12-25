@@ -1,5 +1,5 @@
 /**
- * @file json_config_rdmdevice.cpp
+ * @file config_rdmdevice.cpp
  *
  */
 /* Copyright (C) 2025-2026 by Arjan van Vught mailto:info@gd32-dmx.org

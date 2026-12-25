@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef PARAMS_SSCAN_H_
-#define PARAMS_SSCAN_H_
+#ifndef LIB_WIDGET_INCLUDE_PARAMS_SSCAN_H_
+#define LIB_WIDGET_INCLUDE_PARAMS_SSCAN_H_
 
 #include <cstdint>
 #include <cctype>
@@ -86,4 +86,4 @@ class Sscan {
     }
 };
 
-#endif // PARAMS_SSCAN_H_
+#endif // LIB_WIDGET_INCLUDE_PARAMS_SSCAN_H_

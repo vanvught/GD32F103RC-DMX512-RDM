@@ -1,5 +1,5 @@
 /**
- * @file json_status_dmx.cpp
+ * @file status_dmx.cpp
  */
 /* Copyright (C) 2025-206 by Arjan van Vught mailto:info@gd32-dmx.org
  *

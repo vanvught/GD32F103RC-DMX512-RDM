@@ -27,8 +27,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef WIDGET_H_
-#define WIDGET_H_
+#ifndef LIB_WIDGET_INCLUDE_WIDGET_H_
+#define LIB_WIDGET_INCLUDE_WIDGET_H_
 
 #include <cstdint>
 
@@ -36,6 +36,27 @@
 #include "usb/usb.h"
 
 namespace widget {
+constexpr auto kHaveFlashrom =
+#ifdef WIDGET_HAVE_FLASHROM
+    true;
+#else
+    false;
+#endif // WIDGET_HAVE_FLASHROM
+
+constexpr auto kHaveFilesystem =
+#ifndef DISABLE_FS
+    true;
+#else
+    false;
+#endif // DISABLE_FS
+
+constexpr auto kHaveHdmiOuput =
+#ifndef NO_HDMI_OUTPUT
+    true;
+#else
+    false;
+#endif // NO_HDMI_OUTPUT
+
 enum class Amf {
     kStartCode = 0x7E, ///< Start of message delimiter
     kEndCode = 0xE7,   ///< End of message delimiter
@@ -91,7 +112,7 @@ class Widget final : public Dmx {
         SnifferDmx();
     }
 
-   static Widget* Get() { return s_this; }
+    static Widget* Get() { return s_this; }
 
    private:
     // Labels
@@ -162,4 +183,4 @@ class Widget final : public Dmx {
     inline static Widget* s_this;
 };
 
-#endif // WIDGET_H_
+#endif // LIB_WIDGET_INCLUDE_WIDGET_H_

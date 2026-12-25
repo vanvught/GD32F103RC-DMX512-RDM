@@ -1,5 +1,5 @@
 /**
- * @file pixel_debug.h
+ * @file debug.h
  *
  */
 /* Copyright (C) 2026 by Arjan van Vught mailto:info@gd32-dmx.org
@@ -23,31 +23,46 @@
  * THE SOFTWARE.
  */
 
-#ifndef PIXEL_DEBUG_H_
-#define PIXEL_DEBUG_H_
+#ifndef LIB_DMX_SRC_DEBUG_H_
+#define LIB_DMX_SRC_DEBUG_H_
 
 #include "firmware/debug/debug_debug.h"
 
-#ifdef DEBUG_PIXEL
-inline constexpr bool kDebugPixelEnabled = true;
-#define PIXEL_DEBUG_ENTRY() DEBUG_ENTRY()
-#define PIXEL_DEBUG_EXIT() DEBUG_EXIT()
-#define PIXEL_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
-#define PIXEL_DEBUG_PUTS(...) DEBUG_PUTS(__VA_ARGS__)
+namespace dmx {
+inline constexpr bool kDebugEnabled =
+#ifdef DEBUG_DMX
+    true;
 #else
-inline constexpr bool kDebugPixelEnabled = false;
-#define PIXEL_DEBUG_ENTRY() \
-    do {                         \
-    } while (false)
-#define PIXEL_DEBUG_EXIT() \
-    do {                        \
-    } while (false)
-#define PIXEL_DEBUG_PRINTF(...) \
-    do {                             \
-    } while (false)
-#define PIXEL_DEBUG_PUTS(...) \
-    do {                      \
-    } while (false)
-#endif // DEBUG_PIXEL
+    false;
+#endif // DEBUG_DMX
+} // namespace dmx
 
-#endif // PIXEL_DEBUG_H_
+#define DMX_DEBUG_ENTRY()                   \
+    do {                                    \
+        if constexpr (dmx::kDebugEnabled) { \
+            DEBUG_ENTRY();                  \
+        }                                   \
+    } while (false)
+
+#define DMX_DEBUG_EXIT()                    \
+    do {                                    \
+        if constexpr (dmx::kDebugEnabled) { \
+            DEBUG_EXIT();                   \
+        }                                   \
+    } while (false)
+
+#define DMX_DEBUG_PRINTF(...)               \
+    do {                                    \
+        if constexpr (dmx::kDebugEnabled) { \
+            DEBUG_PRINTF(__VA_ARGS__);      \
+        }                                   \
+    } while (false)
+
+#define DMX_DEBUG_PUTS(...)                 \
+    do {                                    \
+        if constexpr (dmx::kDebugEnabled) { \
+            DEBUG_PUTS(__VA_ARGS__);        \
+        }                                   \
+    } while (false)
+
+#endif // LIB_DMX_SRC_DEBUG_H_

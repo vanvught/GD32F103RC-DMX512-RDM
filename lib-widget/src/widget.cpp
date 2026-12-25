@@ -31,9 +31,7 @@
 
 #include "widget.h"
 #include "widgetconfiguration.h"
-#ifndef NO_HDMI_OUTPUT
 #include "widgetmonitor.h"
-#endif // NO_HDMI_OUTPUT
 #include "timing.h"
 #include "dmx.h" // IWYU pragma: keep
 #include "rdm.h"
@@ -79,10 +77,8 @@ Widget::Widget() {
  * The Widget sends this message to the PC in response to the Get Widget Parameters request.
  */
 void Widget::GetParamsReply() {
-#ifndef NO_HDMI_OUTPUT
     WidgetMonitor::Line(widgetmonitor::MonitorLine::kInfo, "GET_WIDGET_PARAMS_REPLY");
     WidgetMonitor::Line(widgetmonitor::MonitorLine::kStatus, nullptr);
-#endif // NO_HDMI_OUTPUT
 
     TWidgetConfiguration widget_configuration;
     WidgetConfiguration::Get(&widget_configuration);
@@ -96,15 +92,12 @@ void Widget::GetParamsReply() {
  *
  */
 void Widget::SetParams() {
-    TWidgetConfiguration widget_configuration;
-
-#ifndef NO_HDMI_OUTPUT
     WidgetMonitor::Line(widgetmonitor::MonitorLine::kInfo, "SET_WIDGET_PARAMS");
     WidgetMonitor::Line(widgetmonitor::MonitorLine::kStatus, nullptr);
-#endif // NO_HDMI_OUTPUT
 
     SetPortDirection(0, dmx::Direction::kInput, false);
 
+    TWidgetConfiguration widget_configuration;
     widget_configuration.break_time = data_[2];
     widget_configuration.mab_time = data_[3];
     widget_configuration.refresh_rate = data_[4];
@@ -151,11 +144,9 @@ void Widget::ReceivedDmxPacket() {
     const auto* dmx_statistics = reinterpret_cast<const struct Data*>(dmx_data_available);
     const auto kLength = dmx_statistics->statistics.slots_in_packet + 1;
 
-#ifndef NO_HDMI_OUTPUT
     WidgetMonitor::Line(widgetmonitor::MonitorLine::kLabel, "RECEIVED_DMX_PACKET");
     WidgetMonitor::Line(widgetmonitor::MonitorLine::kInfo, "Send DMX data to HOST, %d", kLength);
     WidgetMonitor::Line(widgetmonitor::MonitorLine::kStatus, nullptr);
-#endif // NO_HDMI_OUTPUT
 
     SendHeader(kReceivedDmxPacket, static_cast<uint16_t>(kLength + 1));
     usb::SendByte(0); // DMX Receive status
@@ -191,10 +182,8 @@ void Widget::ReceivedRdmPacket() {
         const auto kCommandClass = message->command_class;
         message_length = static_cast<uint8_t>(message->message_length + 2);
 
-#ifndef NO_HDMI_OUTPUT
         WidgetMonitor::Line(widgetmonitor::MonitorLine::kInfo, "Send RDM data to HOST, l:%d", message_length);
         WidgetMonitor::Line(widgetmonitor::MonitorLine::kStatus, "RECEIVED_RDM_PACKET SC:0xCC");
-#endif // NO_HDMI_OUTPUT
 
         SendHeader(kReceivedDmxPacket, static_cast<uint32_t>(1 + message_length));
         usb::SendByte(0); // RDM Receive status
@@ -211,10 +200,8 @@ void Widget::ReceivedRdmPacket() {
     } else if (kRdmData[0] == 0xFE) {
         message_length = 24;
 
-#ifndef NO_HDMI_OUTPUT
         WidgetMonitor::Line(widgetmonitor::MonitorLine::kInfo, "Send RDM data to HOST, l:%d", message_length);
         WidgetMonitor::Line(widgetmonitor::MonitorLine::kStatus, "RECEIVED_RDM_PACKET SC:0xFE");
-#endif // NO_HDMI_OUTPUT
 
         SendHeader(kReceivedDmxPacket, static_cast<uint32_t>(1 + message_length));
         usb::SendByte(0); // RDM Receive status
@@ -225,7 +212,7 @@ void Widget::ReceivedRdmPacket() {
     }
 
 #ifndef NO_HDMI_OUTPUT
-    WidgetMonitor::RdmData(widgetmonitor::MonitorLine::kRdmData, message_length, rdm_data, false);
+    WidgetMonitor::RdmData(widgetmonitor::MonitorLine::kRdmData, message_length, kRdmData.data(), false);
 #endif // NO_HDMI_OUTPUT
 }
 
@@ -249,10 +236,8 @@ void Widget::SendDmxPacketRequestOutputOnly(uint16_t data_length) {
         return;
     }
 
-#ifndef NO_HDMI_OUTPUT
     WidgetMonitor::Line(widgetmonitor::MonitorLine::kInfo, "OUTPUT_ONLY_SEND_DMX_PACKET_REQUEST");
     WidgetMonitor::Line(widgetmonitor::MonitorLine::kStatus, nullptr);
-#endif // NO_HDMI_OUTPUT
 
     Dmx::SetPortDirection(0, dmx::Direction::kOutput, false);
     Dmx::SetTransmitDataWithSC<dmx::SendStyle::kDirect>(0, data_, data_length);
@@ -269,10 +254,8 @@ void Widget::SendDmxPacketRequestOutputOnly(uint16_t data_length) {
  * @param data_length RDM data to send, beginning with the start code.
  */
 void Widget::SendRdmPacketRequest(uint16_t data_length) {
-#ifndef NO_HDMI_OUTPUT
     WidgetMonitor::Line(widgetmonitor::MonitorLine::kInfo, "SEND_RDM_PACKET_REQUEST");
     WidgetMonitor::Line(widgetmonitor::MonitorLine::kStatus, nullptr);
-#endif // NO_HDMI_OUTPUT
 
     const auto* data = reinterpret_cast<const struct e120::Message*>(data_);
 
@@ -324,10 +307,8 @@ void Widget::RdmTimeout() {
  *
  */
 void Widget::ReceiveDmxOnChange() {
-#ifndef NO_HDMI_OUTPUT
     WidgetMonitor::Line(widgetmonitor::MonitorLine::kInfo, "RECEIVE_DMX_ON_CHANGE");
     WidgetMonitor::Line(widgetmonitor::MonitorLine::kStatus, nullptr);
-#endif // NO_HDMI_OUTPUT
 
     send_state_ = static_cast<widget::SendState>(data_[0]);
 
@@ -356,12 +337,10 @@ void Widget::ReceivedDmxChangeOfStatePacket() {
     }
 
     if (nullptr != Dmx::GetDmxChanged(0)) {
-#ifndef NO_HDMI_OUTPUT
         WidgetMonitor::Line(widgetmonitor::MonitorLine::kInfo, "RECEIVED_DMX_COS_TYPE");
         WidgetMonitor::Line(widgetmonitor::MonitorLine::kStatus, nullptr);
         // TODO (a) widget_received_dmx_change_of_state_packet
         WidgetMonitor::Line(widgetmonitor::MonitorLine::kInfo, "Sent changed DMX data to HOST");
-#endif // NO_HDMI_OUTPUT
     }
 }
 
@@ -371,10 +350,8 @@ void Widget::ReceivedDmxChangeOfStatePacket() {
  *
  */
 void Widget::GetSnReply() {
-#ifndef NO_HDMI_OUTPUT
     WidgetMonitor::Line(widgetmonitor::MonitorLine::kInfo, "GET_WIDGET_PARAMS_REPLY");
     WidgetMonitor::Line(widgetmonitor::MonitorLine::kStatus, nullptr);
-#endif // NO_HDMI_OUTPUT
 
     Dmx::SetPortDirection(0, dmx::Direction::kInput, false);
 
@@ -393,10 +370,8 @@ void Widget::GetSnReply() {
  * DMX port, and then receive an RDM Discovery Response.
  */
 void Widget::SendRdmDiscoveryRequest(uint16_t data_length) {
-#ifndef NO_HDMI_OUTPUT
     WidgetMonitor::Line(widgetmonitor::MonitorLine::kInfo, "SEND_RDM_DISCOVERY_REQUEST");
     WidgetMonitor::Line(widgetmonitor::MonitorLine::kStatus, nullptr);
-#endif // NO_HDMI_OUTPUT
 
     Rdm::TransmitRaw(0, {data_, data_length});
 
@@ -418,10 +393,8 @@ void Widget::SendRdmDiscoveryRequest(uint16_t data_length) {
 void Widget::RdmTimeOutMessage() {
     const auto kMessageLength = 0;
 
-#ifndef NO_HDMI_OUTPUT
     WidgetMonitor::Line(widgetmonitor::MonitorLine::kInfo, "Send RDM data to HOST, l:%d", kMessageLength);
     WidgetMonitor::Line(widgetmonitor::MonitorLine::kStatus, "RDM_TIMEOUT");
-#endif // NO_HDMI_OUTPUT
 
     SendHeader(kRdmTimeout, kMessageLength);
     SendFooter();
@@ -437,10 +410,8 @@ void Widget::RdmTimeOutMessage() {
  * Get Widget Manufacturer Reply (Label = 77  MANUFACTURER_LABEL)
  */
 void Widget::GetManufacturerReply() {
-#ifndef NO_HDMI_OUTPUT
     WidgetMonitor::Line(widgetmonitor::MonitorLine::kInfo, "MANUFACTURER_LABEL");
     WidgetMonitor::Line(widgetmonitor::MonitorLine::kStatus, nullptr);
-#endif // NO_HDMI_OUTPUT
 
     struct rdm::device::InfoData manufacturer_name;
     rdm::Device::Instance().GetManufacturerName(&manufacturer_name);
@@ -467,10 +438,8 @@ void Widget::GetManufacturerReply() {
  * Get Widget Name Reply (Label = 78 GET_WIDGET_NAME_LABEL)
  */
 void Widget::GetNameReply() {
-#ifndef NO_HDMI_OUTPUT
     WidgetMonitor::Line(widgetmonitor::MonitorLine::kInfo, "GET_WIDGET_NAME_LABEL");
     WidgetMonitor::Line(widgetmonitor::MonitorLine::kStatus, nullptr);
-#endif // NO_HDMI_OUTPUT
 
     struct rdm::device::InfoData widget_label;
     rdm::Device::Instance().GetLabel(&widget_label);
@@ -512,11 +481,10 @@ void Widget::ReceiveDataFromHost() {
                 data_[i] = usb::ReadByte();
             }
 
-            while ((static_cast<uint8_t>(widget::Amf::kEndCode) != usb::ReadByte()) && (i++ < (sizeof(data_) / sizeof(data_[0]))));
+            while ((static_cast<uint8_t>(widget::Amf::kEndCode) != usb::ReadByte()) && (i++ < (sizeof(data_) / sizeof(data_[0])))) {
+            }
 
-#ifndef NO_HDMI_OUTPUT
             WidgetMonitor::Line(widgetmonitor::MonitorLine::kLabel, "L:%d:%d(%d)", kLabel, kDataLength, i);
-#endif // NO_HDMI_OUTPUT
 
             switch (kLabel) {
                 case kGetWidgetParams:

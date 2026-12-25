@@ -1,5 +1,5 @@
 /**
- * @file board_statusled.cpp
+ * @file statusled.cpp
  *
  */
 /* Copyright (C) 2025-2026 by Arjan van Vught mailto:info@gd32-dmx.org
@@ -28,7 +28,7 @@
 #include "board_statusled.h"
 #include "common/utils/utils_units.h"
 #include "softwaretimers.h"
-#include "board_debug.h"
+#include "../debug.h"
 #include "gd32.h" // IWYU pragma: keep
 
 namespace {

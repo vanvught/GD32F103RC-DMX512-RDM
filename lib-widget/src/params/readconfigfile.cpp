@@ -22,16 +22,15 @@
  * THE SOFTWARE.
  */
 
-#include <cstddef>
 #include <cstdio>
-#include <cstring>
 #include <cassert>
 
 #include "params/readconfigfile.h"
+#include "../debug.h"
 #include "firmware/debug/debug_dump.h"
-#include "firmware/debug/debug_debug.h"
+#include "widget.h"
 
-static constexpr auto kMaxLineLength = 128; // Including '\0'
+constexpr auto kMaxLineLength = 128; // Including '\0'
 
 ReadConfigFile::ReadConfigFile(CallbackFunctionPtr call_back, void* p) {
     assert(call_back != nullptr);
@@ -46,17 +45,19 @@ ReadConfigFile::~ReadConfigFile() {
     m_p = nullptr;
 }
 
-#ifndef DISABLE_FS
-bool ReadConfigFile::Read(const char* pFileName) {
-    assert(pFileName != nullptr);
+bool ReadConfigFile::Read(const char* file_name) {
+    if constexpr (!widget::kHaveFilesystem) {
+        return false;
+    }
+    assert(file_name != nullptr);
 
     char buffer[kMaxLineLength];
 
-    FILE* fp = fopen(pFileName, "r");
+    FILE* file = fopen(file_name, "r");
 
-    if (fp != nullptr) {
+    if (file != nullptr) {
         for (;;) {
-            if (fgets(buffer, static_cast<int>(sizeof(buffer)) - 1, fp) != buffer) {
+            if (fgets(buffer, static_cast<int>(sizeof(buffer)) - 1, file) != buffer) {
                 break; // Error or end of file
             }
 
@@ -74,26 +75,25 @@ bool ReadConfigFile::Read(const char* pFileName) {
             }
         }
 
-        fclose(fp);
+        fclose(file);
     } else {
         return false;
     }
 
     return true;
 }
-#endif // DISABLE_FS
 
-void ReadConfigFile::Read(const char* pBuffer, uint32_t length) {
-    DEBUG_ENTRY();
+void ReadConfigFile::Read(const char* p_buffer, uint32_t length) {
+    WIDGET_DEBUG_ENTRY();
 
-    assert(pBuffer != nullptr);
+    assert(p_buffer != nullptr);
     assert(length != 0);
 
-    const auto* src = const_cast<char*>(pBuffer);
+    const auto* src = const_cast<char*>(p_buffer);
     char buffer[kMaxLineLength];
     buffer[0] = '\n';
 
-    debug::Dump(pBuffer, length);
+    debug::Dump(p_buffer, length);
 
     while (length != 0) {
         char* pLine = &buffer[0];
@@ -102,7 +102,7 @@ void ReadConfigFile::Read(const char* pBuffer, uint32_t length) {
             *pLine++ = *src++;
 
             if ((pLine - buffer) >= kMaxLineLength) {
-                DEBUG_PRINTF("%128s", &buffer[0]);
+                WIDGET_DEBUG_PRINTF("%128s", &buffer[0]);
                 assert(0);
                 return;
             }
@@ -117,10 +117,10 @@ void ReadConfigFile::Read(const char* pBuffer, uint32_t length) {
 
         if (buffer[0] >= '0') {
             *pLine = '\0';
-            DEBUG_PUTS(&buffer[0]);
+            WIDGET_DEBUG_PUTS(&buffer[0]);
             callback_(m_p, &buffer[0]);
         }
     }
 
-    DEBUG_EXIT();
+    WIDGET_DEBUG_EXIT();
 }

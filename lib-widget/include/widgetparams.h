@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef WIDGETPARAMS_H_
-#define WIDGETPARAMS_H_
+#ifndef LIB_WIDGET_INCLUDE_WIDGETPARAMS_H_
+#define LIB_WIDGET_INCLUDE_WIDGETPARAMS_H_
 
 #include <cstdint>
 
@@ -54,4 +54,4 @@ class WidgetParams {
     common::store::Widget store_widget_;
 };
 
-#endif // WIDGETPARAMS_H_
+#endif // LIB_WIDGET_INCLUDE_WIDGETPARAMS_H_

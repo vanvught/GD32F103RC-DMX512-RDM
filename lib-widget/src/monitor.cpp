@@ -1,8 +1,8 @@
 /**
- * @file board_reboot.cpp
+ * @file monitor.cpp
  *
  */
-/* Copyright (C) 2025-2026 by Arjan van Vught mailto:info@gd32-dmx.org
+/* Copyright (C) 2026 by Arjan van Vught mailto:info@gd32-dmx.org
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -23,42 +23,6 @@
  * THE SOFTWARE.
  */
 
-#include <cstdio>
-
-#include "board.h"
-#include "board_statusled.h"
-#if !defined(DISABLE_RTC)
-#include "hwclock.h"
-#endif // DISABLE_RTC
-#include "configstore.h"
-#include "gd32.h" // IWYU pragma: keep
-
-#if !defined(NO_EMAC)
-namespace network {
-void Shutdown();
-} // namespace network
-#endif // NO_EMAC
-
-namespace board {
-bool Reboot() {
-    board::statusled::SetMode(board::statusled::Mode::kOffOn);
-    puts("Rebooting ...\n");
-
-    fwdgt_config(0xFFFF, FWDGT_PSC_DIV64);
-
-    ConfigstoreCommit();
-#ifndef DISABLE_RTC
-    HwClock::Get()->SysToHc();
-#endif // DISABLE_RTC
-    board::RebootHandler();
-#ifndef NO_EMAC
-    network::Shutdown();
-#endif // NO_EMAC
-    board::statusled::SetMode(board::statusled::Mode::kOffOff);
-
-    NVIC_SystemReset();
-
-    __builtin_unreachable();
-    return true;
-}
-} // namespace board
+ #include "widgetmonitor.h"
+ 
+void __attribute__((weak)) WidgetMonitor::Line([[maybe_unused]] int line, [[maybe_unused]] const char* fmt, ...) {}

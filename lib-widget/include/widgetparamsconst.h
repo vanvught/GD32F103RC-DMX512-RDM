@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef WIDGETPARAMSCONST_H_
-#define WIDGETPARAMSCONST_H_
+#ifndef LIB_WIDGET_INCLUDE_WIDGETPARAMSCONST_H_
+#define LIB_WIDGET_INCLUDE_WIDGETPARAMSCONST_H_
 
 struct WidgetParamsConst {
 	 static inline const char kFileName[] = "params.txt";
@@ -35,4 +35,4 @@ struct WidgetParamsConst {
 	 static inline const char kDmxSendToHostThrottle[] = "dmx_send_to_host_throttle";
 };
 
-#endif // WIDGETPARAMSCONST_H_
+#endif // LIB_WIDGET_INCLUDE_WIDGETPARAMSCONST_H_

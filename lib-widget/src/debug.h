@@ -1,5 +1,5 @@
 /**
- * @file dmxnode_debug.h
+ * @file debug.h
  *
  */
 /* Copyright (C) 2026 by Arjan van Vught mailto:info@gd32-dmx.org
@@ -23,30 +23,46 @@
  * THE SOFTWARE.
  */
 
-#ifndef DMXNODE_DEBUG_H_
-#define DMXNODE_DEBUG_H_
+#ifndef LIB_WIDGET_SRC_DEBUG_H_
+#define LIB_WIDGET_SRC_DEBUG_H_
 
-#ifdef DEBUG_DMXNODE
-inline constexpr bool kDebugDmxNodeEnabled = true;
 #include "firmware/debug/debug_debug.h"
-#define DMXNODE_DEBUG_ENTRY() DEBUG_ENTRY()
-#define DMXNODE_DEBUG_EXIT() DEBUG_EXIT()
-#define DMXNODE_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
-#define DMXNODE_DEBUG_PUTS(...) DEBUG_PUTS(__VA_ARGS__)
-#else
-inline constexpr bool kDebugDmxNodeEnabled = false;
-#define DMXNODE_DEBUG_ENTRY() \
-    do {                      \
-    } while (false)
-#define DMXNODE_DEBUG_EXIT() \
-    do {                     \
-    } while (false)
-#define DMXNODE_DEBUG_PRINTF(...) \
-    do {                          \
-    } while (false)
-#define DMXNODE_DEBUG_PUTS(...) \
-    do {                        \
-    } while (false)
-#endif // DEBUG_DMXNODE
 
-#endif // DMXNODE_DEBUG_H_
+namespace widget {
+inline constexpr bool kDebugEnabled =
+#ifdef DEBUG_WIDGET
+    true;
+#else
+    false;
+#endif // DEBUG_WIDGET
+} // namespace widget
+
+#define WIDGET_DEBUG_ENTRY()                   \
+    do {                                       \
+        if constexpr (widget::kDebugEnabled) { \
+            DEBUG_ENTRY();                     \
+        }                                      \
+    } while (false)
+
+#define WIDGET_DEBUG_EXIT()                    \
+    do {                                       \
+        if constexpr (widget::kDebugEnabled) { \
+            DEBUG_EXIT();                      \
+        }                                      \
+    } while (false)
+
+#define WIDGET_DEBUG_PRINTF(...)               \
+    do {                                       \
+        if constexpr (widget::kDebugEnabled) { \
+            DEBUG_PRINTF(__VA_ARGS__);         \
+        }                                      \
+    } while (false)
+
+#define WIDGET_DEBUG_PUTS(...)                 \
+    do {                                       \
+        if constexpr (widget::kDebugEnabled) { \
+            DEBUG_PUTS(__VA_ARGS__);           \
+        }                                      \
+    } while (false)
+
+#endif // LIB_WIDGET_SRC_DEBUG_H_

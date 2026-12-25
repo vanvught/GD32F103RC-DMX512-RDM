@@ -1,5 +1,5 @@
 /**
- * @file displayudf_debug.h
+ * @file debug.h
  *
  */
 /* Copyright (C) 2026 by Arjan van Vught mailto:info@gd32-dmx.org
@@ -23,29 +23,46 @@
  * THE SOFTWARE.
  */
 
-#ifndef DISPLAYUDF_DEBUG_H_
-#define DISPLAYUDF_DEBUG_H_
+#ifndef LIB_BOARD_SRC_DEBUG_H_
+#define LIB_BOARD_SRC_DEBUG_H_
 
 #include "firmware/debug/debug_debug.h"
 
-#ifdef DEBUG_DISPLAYUDF
-#define DISPLAYUDF_DEBUG_ENTRY() DEBUG_ENTRY()
-#define DISPLAYUDF_DEBUG_EXIT() DEBUG_EXIT()
-#define DISPLAYUDF_DEBUG_PRINTF(...) DEBUG_PRINTF(__VA_ARGS__)
-#define DISPLAYUDF_DEBUG_PUTS(...) DEBUG_PUTS(__VA_ARGS__)
+namespace board {
+inline constexpr bool kDebugEnabled =
+#ifdef DEBUG_BOARD
+    true;
 #else
-#define DISPLAYUDF_DEBUG_ENTRY() \
-    do {                     \
-    } while (false)
-#define DISPLAYUDF_DEBUG_EXIT() \
-    do {                    \
-    } while (false)
-#define DISPLAYUDF_DEBUG_PRINTF(...) \
-    do {                         \
-    } while (false)
-#define DISPLAYUDF_DEBUG_PUTS(...) \
-    do {                           \
-    } while (false)
-#endif
+    false;
+#endif // DEBUG_BOARD
+} // namespace board
 
-#endif // DISPLAYUDF_DEBUG_H_
+#define BOARD_DEBUG_ENTRY()                   \
+    do {                                      \
+        if constexpr (board::kDebugEnabled) { \
+            DEBUG_ENTRY();                    \
+        }                                     \
+    } while (false)
+
+#define BOARD_DEBUG_EXIT()                    \
+    do {                                      \
+        if constexpr (board::kDebugEnabled) { \
+            DEBUG_EXIT();                     \
+        }                                     \
+    } while (false)
+
+#define BOARD_DEBUG_PRINTF(...)               \
+    do {                                      \
+        if constexpr (board::kDebugEnabled) { \
+            DEBUG_PRINTF(__VA_ARGS__);        \
+        }                                     \
+    } while (false)
+
+#define BOARD_DEBUG_PUTS(...)                 \
+    do {                                      \
+        if constexpr (board::kDebugEnabled) { \
+            DEBUG_PUTS(__VA_ARGS__);          \
+        }                                     \
+    } while (false)
+
+#endif // LIB_BOARD_SRC_DEBUG_H_

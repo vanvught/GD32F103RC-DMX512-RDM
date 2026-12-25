@@ -1,5 +1,5 @@
 /**
- * @file json_status_pixel.cpp
+ * @file status_pixel.cpp
  *
  */
 /* Copyright (C) 2025-2026 by Arjan van Vught mailto:info@gd32-dmx.org

@@ -1,5 +1,5 @@
 /**
- * @file pixeloutput.cpp
+ * @file output.cpp
  */
 /* Copyright (C) 2022-2026 by Arjan van Vught mailto:info@gd32-dmx.org
  *
@@ -29,7 +29,7 @@
 #include "pixeloutput.h"
 #include "pixelconfiguration.h"
 #include "gd32_spi.h"
-#include "pixel_debug.h"
+#include "../../debug.h"
 
 static uint32_t s_tmp;
 

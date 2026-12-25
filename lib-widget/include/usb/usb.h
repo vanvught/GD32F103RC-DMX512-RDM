@@ -23,16 +23,27 @@
  * THE SOFTWARE.
  */
 
-#ifndef USB_USB_H_
-#define USB_USB_H_
+#ifndef LIB_WIDGET_INCLUDE_USB_USB_H_
+#define LIB_WIDGET_INCLUDE_USB_USB_H_
 
 #include <cstdint>
 
 #include "ft245rl.h"
 
 namespace usb {
-uint8_t ReadByte();
-void SendByte(uint8_t);
+inline uint8_t ReadByte() {
+    while (!FT245RL_data_available()) {
+    }
+
+    return FT245RL_read_data();
+}
+
+inline void SendByte(uint8_t byte) {
+    while (!FT245RL_can_write()) {
+    }
+
+    FT245RL_write_data(byte);
+}
 
 inline bool ReadIsByteAvailable() {
     return FT245RL_data_available();
@@ -47,4 +58,4 @@ inline bool CanWrite() {
 }
 } // namespace usb
 
-#endif // USB_USB_H_
+#endif // LIB_WIDGET_INCLUDE_USB_USB_H_

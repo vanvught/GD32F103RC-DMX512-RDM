@@ -1,5 +1,5 @@
 /**
- * @file widgetsniffer.cpp
+ * @file sniffer.cpp
  */
 /* Copyright (C) 2015-2026 by Arjan van Vught mailto:info@gd32-dmx.org
  *
@@ -32,9 +32,7 @@
 #include "rdm.h"
 #include "rdm_e120.h"
 #include "usb/usb.h"
-#ifndef NO_HDMI_OUTPUT
 #include "widgetmonitor.h"
-#endif // NO_HDMI_OUTPUT
 
 #define SNIFFER_PACKET 0x81     ///< Label
 #define SNIFFER_PACKET_SIZE 200 ///< Packet size
@@ -76,11 +74,9 @@ bool Widget::UsbCanSend() {
     }
 
     if (!usb::CanWrite()) {
-#ifndef NO_HDMI_OUTPUT
         WidgetMonitor::Line(widgetmonitor::MonitorLine::kInfo, "Failed -> Cannot send to host!");
-#endif // NO_HDMI_OUTPUT
         puts("Cannot send to host!");
-        return false; // NOLINT
+        return false;
     }
 
     return true;
@@ -101,9 +97,8 @@ void Widget::SnifferDmx() {
     const auto* dmx_statistics = reinterpret_cast<const struct Data*>(dmx_data_changed);
     const auto kDataLength = dmx_statistics->statistics.slots_in_packet + 1;
 
-#ifndef NO_HDMI_OUTPUT
     WidgetMonitor::Line(widgetmonitor::MonitorLine::kInfo, "Send DMX data to HOST -> %d", kDataLength);
-#endif // NO_HDMI_OUTPUT
+
     UsbSendPackage({dmx_data_changed, static_cast<size_t>(kDataLength)});
 }
 
@@ -119,9 +114,7 @@ void Widget::SnifferRdm() {
         return;
     }
 
-#ifndef NO_HDMI_OUTPUT
     WidgetMonitor::Line(widgetmonitor::MonitorLine::kInfo, "Send RDM data to HOST");
-#endif // NO_HDMI_OUTPUT
 
     UsbSendPackage(kRdmReceived.data);
 }

@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef USB_FT245RL_H_
-#define USB_FT245RL_H_
+#ifndef LIB_WIDGET_INCLUDE_USB_FT245RL_H_
+#define LIB_WIDGET_INCLUDE_USB_FT245RL_H_
 
 #include <cstdint>
 
@@ -36,4 +36,4 @@ uint8_t FT245RL_read_data();
 bool FT245RL_can_write();
 void FT245RL_write_data(uint8_t);
 
-#endif // USB_FT245RL_H_
+#endif // LIB_WIDGET_INCLUDE_USB_FT245RL_H_

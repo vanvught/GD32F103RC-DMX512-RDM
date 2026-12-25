@@ -1,10 +1,8 @@
 /**
- * @file usb.cpp
- *
- * @brief
+ * @file uart0.cpp
  *
  */
-/* Copyright (C) 2015-2021 by Arjan van Vught mailto:info@gd32-dmx.org
+/* Copyright (C) 2026 by Arjan van Vught mailto:info@gd32-dmx.org
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -25,22 +23,6 @@
  * THE SOFTWARE.
  */
 
-#include <cstdint>
-
-#include "usb/ft245rl.h"
-
-namespace usb {
-uint8_t ReadByte() {
-    while (!FT245RL_data_available()) {
-    }
-
-    return FT245RL_read_data();
-}
-
-void SendByte(uint8_t byte) {
-    while (!FT245RL_can_write()) {
-    }
-
-    FT245RL_write_data(byte);
-}
-} // namespace usb
+namespace uart0 {
+void __attribute__((weak)) Flush() {}
+} // namespace uart0

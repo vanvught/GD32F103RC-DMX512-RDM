@@ -1,5 +1,5 @@
 /**
- * @file widgetconfiguration.cpp
+ * @file configuration.cpp
  *
  */
 /* Copyright (C) 2020-2026 by Arjan van Vught mailto:info@gd32-dmx.org
@@ -29,22 +29,22 @@
 #include "widgetstore.h"
 #include "dmx.h" // IWYU pragma: keep
 
-void WidgetConfiguration::Store(const struct TWidgetConfiguration* widget_params) {
-    if (widget_params->break_time != s_break_time) {
-        s_break_time = widget_params->break_time;
+void WidgetConfiguration::Store(const struct TWidgetConfiguration* widget_configuration) {
+    if (widget_configuration->break_time != s_break_time) {
+        s_break_time = widget_configuration->break_time;
         Dmx::Get()->SetTransmitBreakTime(static_cast<uint32_t>(s_break_time * 10.67));
-        widget::store::SaveBreakTime(widget_params->break_time);
+        widget::store::SaveBreakTime(widget_configuration->break_time);
     }
 
-    if (widget_params->mab_time != s_mab_time) {
-        s_mab_time = widget_params->mab_time;
+    if (widget_configuration->mab_time != s_mab_time) {
+        s_mab_time = widget_configuration->mab_time;
         Dmx::Get()->SetTransmitMabTime(static_cast<uint32_t>(s_mab_time * 10.67));
-        widget::store::SaveMabTime(widget_params->mab_time);
+        widget::store::SaveMabTime(widget_configuration->mab_time);
     }
 
-    if (widget_params->refresh_rate != s_refresh_rate) {
-        s_refresh_rate = widget_params->refresh_rate;
-        Dmx::Get()->SetTransmitPeriodTime(widget_params->refresh_rate == 0 ? 0 : (1000000U / widget_params->refresh_rate));
-        widget::store::SaveRefreshRate(widget_params->refresh_rate);
+    if (widget_configuration->refresh_rate != s_refresh_rate) {
+        s_refresh_rate = widget_configuration->refresh_rate;
+        Dmx::Get()->SetTransmitPeriodTime(widget_configuration->refresh_rate == 0 ? 0 : (1000000U / widget_configuration->refresh_rate));
+        widget::store::SaveRefreshRate(widget_configuration->refresh_rate);
     }
 }

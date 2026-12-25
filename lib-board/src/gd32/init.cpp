@@ -1,5 +1,5 @@
 /**
- * @file board_init.cpp
+ * @file init.cpp
  *
  */
 /* Copyright (C) 2025-2026 by Arjan van Vught mailto:info@gd32-dmx.org
@@ -23,13 +23,13 @@
  * THE SOFTWARE.
  */
 
-#if !defined(_TIME_STAMP_DAY_)
+#ifndef _TIME_STAMP_DAY_
 #define _TIME_STAMP_DAY_ 0
 #endif // _TIME_STAMP_DAY_
-#if !defined(_TIME_STAMP_MONTH_)
+#ifndef _TIME_STAMP_MONTH_
 #define _TIME_STAMP_MONTH_ 1
 #endif // _TIME_STAMP_MONTH_
-#if !defined(_TIME_STAMP_YEAR_)
+#ifndef _TIME_STAMP_YEAR_
 #define _TIME_STAMP_YEAR_ (2026 - 1900)
 #endif // _TIME_STAMP_YEAR_
 
@@ -50,16 +50,16 @@
 
 #include "gd32.h"
 #include "gd32_i2c.h"
-#if defined(CONFIG_CLIB_USE_UART0)
+#ifdef CONFIG_CLIB_USE_UART0
 #include "uart0.h"
 #elif defined(CONFIG_CLIB_USE_NULL)
 #else
 #error
 #endif // CONFIG_CLIB_USE_UART0
-#if defined(CONFIG_NET_ENABLE_PTP)
+#ifdef CONFIG_NET_ENABLE_PTP
 #include "gd32_ptp.h"
 #endif // CONFIG_NET_ENABLE_PTP
-#if defined(ENABLE_USB_HOST)
+#ifdef ENABLE_USB_HOST
 #include "device/usb.h"
 #endif // ENABLE_USB_HOST
 #include "board_statusled.h"
@@ -128,7 +128,7 @@ void Init() {
         // Clear section .lightset
         const auto kSize = static_cast<size_t>(&_elightset - &_slightset);
         memset(&_slightset, 0, kSize);
-#if defined(BOARD_DEBUG)
+#ifdef BOARD_DEBUG
         printf("Cleared .lightset at %p, size %u\n", &_slightset, kSize);
 #endif // BOARD_DEBUG
     }
@@ -158,7 +158,7 @@ void Init() {
         // clear section .network
         const auto kSize = static_cast<size_t>(&_enetwork - &_snetwork);
         memset(&_snetwork, 0, kSize);
-#if defined(BOARD_DEBUG)
+#ifdef BOARD_DEBUG
         printf("Cleared .network at %p, size %u\n", &_snetwork, kSize);
 #endif // BOARD_DEBUG
     }
@@ -230,7 +230,7 @@ void Init() {
 
 #ifdef PANELLED_595_CS_GPIOx
     rcu_periph_clock_enable(PANELLED_595_CS_RCU_GPIOx);
-#if defined(GPIO_INIT)
+#ifdef GPIO_INIT
     gpio_init(PANELLED_595_CS_GPIOx, GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ, PANELLED_595_CS_GPIO_PINx);
 #else
     gpio_mode_set(PANELLED_595_CS_GPIOx, GPIO_MODE_OUTPUT, GPIO_PUPD_NONE, PANELLED_595_CS_GPIO_PINx);

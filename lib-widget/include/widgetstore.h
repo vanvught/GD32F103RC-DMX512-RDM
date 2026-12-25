@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef WIDGETSTORE_H_
-#define WIDGETSTORE_H_
+#ifndef LIB_WIDGET_INCLUDE_WIDGETSTORE_H_
+#define LIB_WIDGET_INCLUDE_WIDGETSTORE_H_
 
 #include <cstdint>
 
@@ -53,4 +53,4 @@ inline void SaveRefreshRate([[maybe_unused]] uint8_t refresh_rate) {}
 
 } // namespace widget::store
 
-#endif // WIDGETSTORE_H_
+#endif // LIB_WIDGET_INCLUDE_WIDGETSTORE_H_

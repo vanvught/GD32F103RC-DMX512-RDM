@@ -23,8 +23,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef WIDGETCONFIGURATION_H_
-#define WIDGETCONFIGURATION_H_
+#ifndef LIB_WIDGET_INCLUDE_WIDGETCONFIGURATION_H_
+#define LIB_WIDGET_INCLUDE_WIDGETCONFIGURATION_H_
 
 #include <cstdint>
 
@@ -53,7 +53,7 @@ enum { kWidgetDefaultRefreshRate = 40 };
 
 typedef enum {
     kWidgetDefaultFirmwareLsb = 4, ///< x.4
-} _firmware_version_lsb;
+} firmware_version_lsb;
 
 enum class Firmware {
     kNormalDmx = 1,  ///< Normal DMX firmware. Supports all messages except Send RDM (label=7), Send RDM Discovery Request(label=11) and receive RDM .
@@ -111,4 +111,4 @@ struct WidgetConfiguration {
     inline static uint8_t s_refresh_rate{kWidgetDefaultRefreshRate};          ///< DMX output rate in packets per second. Valid range is 1 to 40.
 };
 
-#endif // WIDGETCONFIGURATION_H_
+#endif // LIB_WIDGET_INCLUDE_WIDGETCONFIGURATION_H_

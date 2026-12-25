@@ -22,8 +22,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef PARAMS_READCONFIGFILE_H_
-#define PARAMS_READCONFIGFILE_H_
+#ifndef LIB_WIDGET_INCLUDE_PARAMS_READCONFIGFILE_H_
+#define LIB_WIDGET_INCLUDE_PARAMS_READCONFIGFILE_H_
 
 #include <cstdint>
 
@@ -34,9 +34,7 @@ class ReadConfigFile {
     ReadConfigFile(CallbackFunctionPtr call_back, void* p);
     ~ReadConfigFile();
 
-#ifndef DISABLE_FS
     bool Read(const char* filename);
-#endif // DISABLE_FS
     void Read(const char* buffer, uint32_t length);
 
    private:
@@ -44,4 +42,4 @@ class ReadConfigFile {
     void* m_p;
 };
 
-#endif // PARAMS_READCONFIGFILE_H_
+#endif // LIB_WIDGET_INCLUDE_PARAMS_READCONFIGFILE_H_
