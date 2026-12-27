@@ -413,17 +413,14 @@ void Widget::GetManufacturerReply() {
     WidgetMonitor::Line(widgetmonitor::MonitorLine::kInfo, "MANUFACTURER_LABEL");
     WidgetMonitor::Line(widgetmonitor::MonitorLine::kStatus, nullptr);
 
-    struct rdm::device::InfoData manufacturer_name;
-    rdm::Device::Instance().GetManufacturerName(&manufacturer_name);
-
-    struct rdm::device::InfoData manufacturer_id;
-    rdm::Device::Instance().GetManufacturerId(&manufacturer_id);
+    const auto kManufacturerName = rdm::Device::Instance().GetManufacturerName();
+    const auto kManufacturerId = rdm::Device::Instance().GetManufacturerId();
 
     Dmx::SetPortDirection(0, dmx::Direction::kInput, false);
 
-    SendHeader(kManufacturerLabel, static_cast<uint32_t>(manufacturer_id.length + manufacturer_name.length));
-    SendData(reinterpret_cast<uint8_t*>(manufacturer_id.data), manufacturer_id.length);
-    SendData(reinterpret_cast<uint8_t*>(manufacturer_name.data), manufacturer_name.length);
+    SendHeader(kManufacturerLabel, static_cast<uint32_t>(kManufacturerId.size() + kManufacturerName.size()));
+    SendData(kManufacturerId.data(), static_cast<uint16_t>(kManufacturerId.size()));
+    SendData(reinterpret_cast<const uint8_t*>(kManufacturerName.data()), static_cast<uint16_t>(kManufacturerName.size()));
     SendFooter();
 
     Dmx::SetPortDirection(0, dmx::Direction::kInput, true);
@@ -441,17 +438,16 @@ void Widget::GetNameReply() {
     WidgetMonitor::Line(widgetmonitor::MonitorLine::kInfo, "GET_WIDGET_NAME_LABEL");
     WidgetMonitor::Line(widgetmonitor::MonitorLine::kStatus, nullptr);
 
-    struct rdm::device::InfoData widget_label;
-    rdm::Device::Instance().GetLabel(&widget_label);
+    const auto kWidgetLabel = rdm::Device::Instance().GetLabel();
 
     TWidgetConfigurationData widget_type_id;
     WidgetConfiguration::GetTypeId(&widget_type_id);
 
     Dmx::SetPortDirection(0, dmx::Direction::kInput, false);
 
-    SendHeader(kGetWidgetNameLabel, static_cast<uint32_t>(widget_type_id.length + widget_label.length));
+    SendHeader(kGetWidgetNameLabel, static_cast<uint32_t>(widget_type_id.length + kWidgetLabel.size()));
     SendData(widget_type_id.data, widget_type_id.length);
-    SendData(reinterpret_cast<uint8_t*>(widget_label.data), widget_label.length);
+    SendData(reinterpret_cast<const uint8_t*>(kWidgetLabel.data()), static_cast<uint16_t>(kWidgetLabel.size()));
     SendFooter();
 
     Dmx::SetPortDirection(0, dmx::Direction::kInput, true);

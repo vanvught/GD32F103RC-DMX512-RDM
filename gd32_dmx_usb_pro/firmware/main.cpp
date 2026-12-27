@@ -24,6 +24,7 @@
  */
 
 #include <cstdio>
+#include <string_view>
 
 #include "gd32_board.h"
 #include "watchdog.h"
@@ -46,12 +47,7 @@ constexpr char kWidgetModeNames[4][12] ALIGNED = {
     "RDM_SNIFFER", //
 };
 
-#define LABEL (GD32_MCU_NAME " DMX USB Pro")
-
-constexpr rdm::device::InfoData kDeviceLabel ALIGNED = {
-    .data = const_cast<char*>(LABEL), //
-    .length = sizeof(LABEL) - 1,      //
-};
+constexpr std::string_view kDeviceLabel{GD32_MCU_NAME " DMX USB Pro"};
 } // namespace
 
 int main() { // NOLINT
@@ -66,11 +62,10 @@ int main() { // NOLINT
     widget_params.Set();
 
     auto& rdm_device = rdm::Device::Instance();
-    rdm_device.SetLabel(&kDeviceLabel);
+    rdm_device.SetLabel(kDeviceLabel);
 
     const auto* uid = rdm::device::Base::Instance().GetUID();
-    struct rdm::device::InfoData label;
-    rdm_device.GetLabel(&label);
+    const auto kLabel = rdm_device.GetLabel();
 
     const auto kWidgetMode = widget.GetMode();
     const auto kBoardName = board::BoardName();
@@ -78,8 +73,8 @@ int main() { // NOLINT
     printf("[V%s] %.*s Compiled on %s at %s\n", kSoftwareVersion, kBoardName.size(), kBoardName.data(), __DATE__, __TIME__);
     printf("RDM Controller with USB [Compatible with Enttec USB Pro protocol], Widget mode : %u (%s)\n", static_cast<unsigned>(kWidgetMode), kWidgetModeNames[static_cast<unsigned>(kWidgetMode)]);
     printf("Device UUID : %.2x%.2x:%.2x%.2x%.2x%.2x, ", uid[0], uid[1], uid[2], uid[3], uid[4], uid[5]);
-    printf("Label : %.*s\n", static_cast<int>(label.length), reinterpret_cast<const char*>(label.data));
-
+    printf("Label : %.*s\n", static_cast<int>(kLabel.size()), kLabel.data());
+   
     watchdog::Init();
 
     if (kWidgetMode == widget::Mode::kRdmSniffer) {
