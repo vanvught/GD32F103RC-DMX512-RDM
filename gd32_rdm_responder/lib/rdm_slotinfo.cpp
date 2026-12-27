@@ -1,7 +1,8 @@
 /**
- * @file rdmidentify.cpp
+ * @file rdm_slotinfo.cpp
+ *
  */
-/* Copyright (C) 2018-2025 by Arjan van Vught mailto:info@gd32-dmx.org
+/* Copyright (C) 2021-2026 by Arjan van Vught mailto:info@gd32-dmx.org
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -22,7 +23,39 @@
  * THE SOFTWARE.
  */
 
-#include "rdm_identify.h"
+#include <cstdint>
+#include <string_view>
 
-void __attribute__((weak)) rdm::Identify::On([[maybe_unused]] Mode mode) {}
-void __attribute__((weak)) rdm::Identify::Off([[maybe_unused]] Mode mode) {}
+#include "rdm_slotinfo.h"
+#include "pixeldmxparamsrdm.h"
+
+using pixeldmx::paramsdmx::SlotsInfo;
+
+namespace rdm::slotinfo {
+std::string_view GetCategoryTextUndefined(uint16_t slot_offset) {
+    switch (static_cast<pixeldmx::paramsdmx::SlotsInfo>(slot_offset)) {
+        case SlotsInfo::TYPE:
+            return "Type";
+            break;
+        case SlotsInfo::COUNT:
+            return "Count";
+            break;
+        case SlotsInfo::GROUPING_COUNT:
+            return "Grouping Count";
+            break;
+        case SlotsInfo::MAP:
+            return "Map";
+            break;
+        case SlotsInfo::TEST_PATTERN:
+            return "Test Pattern";
+            break;
+        case SlotsInfo::PROGRAM:
+            return "Program";
+            break;
+        default:
+            break;
+    }
+
+    return common::kUndefined;
+}
+} // namespace rdm::slotinfo

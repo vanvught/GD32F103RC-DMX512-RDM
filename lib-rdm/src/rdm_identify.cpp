@@ -1,8 +1,7 @@
 /**
- * @file dmxstartaddressupdate.cpp
- *
+ * @file rdm_identify.cpp
  */
-/* Copyright (C) 2021-2025 by Arjan van Vught mailto:info@gd32-dmx.org
+/* Copyright (C) 2018-2026 by Arjan van Vught mailto:info@gd32-dmx.org
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -23,11 +22,15 @@
  * THE SOFTWARE.
  */
 
-#include <cstdint>
+#include "rdm_identify.h"
 
-#include "rdm_responder.h"
-#include "displayudf.h"
+namespace rdm {
+bool Identify::s_is_enabled;
+identify::Mode Identify::s_mode;
+Identify* Identify::s_this;
 
-void rdm::Responder::DmxStartAddressUpdate([[maybe_unused]] uint16_t dmx_start_address) {
-    DisplayUdf::Get()->Show();
-}
+namespace identify {
+void __attribute__((weak)) On([[maybe_unused]] Mode mode) {}
+void __attribute__((weak)) Off([[maybe_unused]] Mode mode) {}
+} // namespace identify
+} // namespace rdm

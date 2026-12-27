@@ -1,5 +1,5 @@
 /**
- * @file rdmslotinfo.cpp
+ * @file rdm_dmxstartaddressupdate.cpp
  *
  */
 /* Copyright (C) 2021-2026 by Arjan van Vught mailto:info@gd32-dmx.org
@@ -24,38 +24,10 @@
  */
 
 #include <cstdint>
-#include <string_view>
 
-#include "rdm_slotinfo.h"
-#include "pixeldmxparamsrdm.h"
+#include "rdm_responder.h"
+#include "displayudf.h"
 
-using pixeldmx::paramsdmx::SlotsInfo;
-
-namespace rdm::slotinfo {
-std::string_view GetCategoryTextUndefined(uint16_t slot_offset) {
-    switch (static_cast<pixeldmx::paramsdmx::SlotsInfo>(slot_offset)) {
-        case SlotsInfo::TYPE:
-            return "Type";
-            break;
-        case SlotsInfo::COUNT:
-            return "Count";
-            break;
-        case SlotsInfo::GROUPING_COUNT:
-            return "Grouping Count";
-            break;
-        case SlotsInfo::MAP:
-            return "Map";
-            break;
-        case SlotsInfo::TEST_PATTERN:
-            return "Test Pattern";
-            break;
-        case SlotsInfo::PROGRAM:
-            return "Program";
-            break;
-        default:
-            break;
-    }
-
-    return common::kUndefined;
+void rdm::Responder::DmxStartAddressUpdate([[maybe_unused]] uint16_t dmx_start_address) {
+    DisplayUdf::Get()->Show();
 }
-} // namespace rdm::slotinfo
